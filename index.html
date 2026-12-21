@@ -120,7 +120,7 @@ function makeLevel(n,seed){
   const gap=Math.max(88,114-n*3),dx=Math.max(215,265-n*7),hard=Math.min(1.2,.6+n*.1),W=dir=>P.cruise/(P.cruise-wind*dir);
   let o,ref,B,x0;
   // airborne obstacle: side 1 sits above the gap edge y, -1 below it
-  const air=(x,y,side,leg)=>{const k=R(),q=k<.4||n<3&&k<.6?{t:'balloon',r:30}:k<.7||n<3?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72};o.push({...q,x,y:y+side*(q.r+(q.rx||0)*.2+(side<0&&q.t=='balloon'?4:0)),hue:R(),leg})};
+  const air=(x,y,side,leg)=>{const k=R(),cs=n<3?0:Math.min(.3,.08+(n-3)*.055),q=k<.4||n<3&&k<.6?{t:'balloon',r:30}:k<1-cs?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72};o.push({...q,x,y:y+side*(q.r+(q.rx||0)*.2+(side<0&&q.t=='balloon'?4:0)),hue:R(),leg})};
   const skip=n<1?1:easy?.8:Math.max(.1,.42-n*.06);
   for(let tries=0;tries<400;tries++){
     o=[];B=1180+R()*200;x0=turns==2?-B+250:turns==1?-B-900-R()*1600:-270-(A-92)/(n<1?.25+R()*.02:.25+R()*.05)-(n<1?700:0);let x=x0,y=A,steep=R()<.5,run=0,legs=2+(R()<.5);ref=[[x,y,0]];
@@ -146,7 +146,7 @@ function makeLevel(n,seed){
   // cover the columns of air beside the storms, and the middle too on later autos
   for(let a=-B-420;a<=B+420&&!easy;a+=50){const want=(Math.abs(a)>B-60?1:0)+(n>2?1:0);
     for(let t=0;t<50&&all.filter(q=>q.r>15&&Math.abs(q.x-a)<(q.rx||30)+16).length<want;t++){
-      const b={...(R()<.5||n<3?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72}),x:a+45*R(),y:330+R()*(A-550),hue:R()};
+      const b={...(R()<(n<3?1:Math.max(.5,.85-(n-3)*.09))?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72}),x:a+45*R(),y:330+R()*(A-550),hue:R()};
       if(clear(b,-1,112)&&!(b.y>1800&&b.x<x0)&&all.every(q=>q.r==null?b.y-q.h>130||Math.abs(b.x-q.x)>130:Math.abs(b.x-q.x)>(b.rx+(q.rx||30)+75)||Math.abs(b.y-q.y)>150))all.push(b)}}
   // rings sit on the route between gates, stars hang below it and take a dive and a stretch to reach
   const g=[];for(let i=1;i<ref.length;i++){const p=ref[i-1],q=ref[i];if(p[2]!=q[2]||Math.abs(p[0]-q[0])<190||q[1]<150)continue;const mx=(p[0]+q[0])/2;if(mx>SL+650&&mx<SR-650&&R()<.85)g.push({k:'ring',x:(p[0]+q[0])/2,y:(p[1]+q[1])/2+(R()-.5)*44})}
