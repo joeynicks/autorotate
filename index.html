@@ -346,8 +346,8 @@ function hud0(){$('score').textContent=total;const rn=(L.g||[]).filter(q=>q.k=='
 let tutDone=false;try{tutDone=localStorage.getItem('auto-tut')=='1'}catch{}
 const nm=n=>daily?'Daily '+daily.date.slice(5):n<1?'Tutorial':'Level '+n,doneTut=()=>{tutDone=true;try{localStorage.setItem('auto-tut','1')}catch{}};
 const HELI={r22:{name:'R22',col:['#e5402a','#c7321e','#a32615'],sc:1,need:0,mod:{}},
-  r44:{name:'R44',col:['#2b6cb0','#215a94','#173f6b'],sc:1.1,need:6,mod:{rate:.75,pull:.8,slowPull:.75}},
-  tur:{name:'Turbine',col:['#f2b632','#d39a1f','#a8770f'],sc:1.16,need:15,mod:{rate:.6,pull:.65,slowPull:.6,turnRpm:.85}}},P0={...P};
+  r44:{name:'R44',col:['#2b6cb0','#215a94','#173f6b'],sc:1.1,need:0,mod:{rate:.75,pull:.8,slowPull:.75}},
+  tur:{name:'Turbine',col:['#f2b632','#d39a1f','#a8770f'],sc:1.16,need:0,mod:{rate:.6,pull:.65,slowPull:.6,turnRpm:.85}}},P0={...P};
 let HK='r22',HC=HELI.r22.col;try{HK=localStorage.getItem('auto-heli')||'r22'}catch{}
 const useHeli=k=>{HK=HELI[k]?k:'r22';HC=HELI[HK].col;Object.assign(P,P0);for(const[a,m]of Object.entries(HELI[HK].mod))P[a]=P0[a]*m;try{localStorage.setItem('auto-heli',HK)}catch{}};
 useHeli(HK);
