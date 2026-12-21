@@ -358,7 +358,7 @@ const LES={0:[
   {when:()=>h.y<85&&near(),go:()=>inp.cyc>.3||kt()<36,m:()=>'Flare! Pull the cyclic aft to slow down. '+(kb?'Hold A.':'Drag left on the right side.')},
   {when:()=>h.y<32&&h.vy<-4&&near(),go:()=>inp.col>.6&&inp.cyc<.3,m:()=>'Level the skids (let go of the cyclic) and pull the collective up to cushion the touchdown. '+(kb?'Hold W.':'Drag up on the left.')}],
  2:[{when:()=>h.t>.4,ok:1,m:()=>'Level 2 brings in the 180. Fly away from the pad, turn around at the turn sign before the storm, then come back and land.'},
-  {when:sign,go:()=>inp.turn,m:()=>'Turn sign! '+(kb?'Press Space':'Tap 180')+' to turn around, and add a little collective as the RPM rises. Press it again mid-turn to cancel.'}]};
+  {when:sign,until:()=>inp.turn||h.turn>0,max:8,m:()=>'Turn sign! '+(kb?'Press Space':'Tap 180')+' to turn around, and add a little collective as the RPM rises. Press it again mid-turn to cancel.'}]};
 let les=null,lesNow=null;
 function lesson(){if(mode!='fly')return null;const Q=LES[lvl];if(!Q)return null;les??={i:0,on:0};
   for(;;){const s=Q[les.i];if(!s)return null;
