@@ -263,10 +263,10 @@ window.claude?.hot?.snapshot?.(()=>({lvl,total,landed,fails}));
 // route map: top centre between the score and the buttons when it fits, otherwise a full-width strip under the corner gauges
 let mapR={x:20,y:60,w:300,h:50};
 function placeMap(){if(!W)return;const sb=$('stage').getBoundingClientRect(),R=e=>e.getBoundingClientRect(),il=R($('info')).right-sb.left+22,bl=R($('top').querySelector('button:not([hidden])')).left-sb.left-12,top=R($('top')).top-sb.top;
-  if(bl-il>=(H<460?150:200)){$('app').style.setProperty('--topB',(R($('top')).bottom-R($('app')).top+6)+'px');const w=Math.min(H<460?240:320,bl-il);mapR={x:Math.max(il,(W-w)/2),y:top,w,h:H<460?34:56}}
+  if(bl-il>=(H<460?100:200)){$('app').style.setProperty('--topB',(R($('top')).bottom-R($('app')).top+6)+'px');const w=Math.min(H<460?240:320,bl-il);mapR={x:Math.max(il,(W-w)/2),y:top,w,h:H<460?34:56}}
   else{$('app').style.setProperty('--topB',(R($('top')).bottom-R($('app')).top+6)+'px');const y=Math.max(R($('tlc')).bottom,R($('trc')).bottom)-sb.top+8;mapR={x:12,y,w:W-24,h:42}}
   $('stage').style.setProperty('--tipTop',(mapR.y+mapR.h+10)+'px')}
-const rs=new ResizeObserver(()=>{const b=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;inset=0;Hv=H-12;placeMap();$('sk').textContent=W<720?'Skip':'Skip tutorial';cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S=cl(W/430,.88,1.45);S=Math.min(S,Hv/330)});rs.observe($('stage'));
+const rs=new ResizeObserver(()=>{const b=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;inset=0;Hv=H-12;placeMap();cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S=cl(W/430,.88,1.45);S=Math.min(S,Hv/330)});rs.observe($('stage'));
 
 // gauges
 const pol=(a,r)=>{a=(a-90)*Math.PI/180;return[60+r*Math.cos(a),60+r*Math.sin(a)]};
@@ -333,8 +333,9 @@ function titleCard(){$('go').textContent=tutDone?'Fly level 1':'Tutorial';$('alt
 $('go').onclick=()=>{audio();if(clock-endT<.35)return;if(mode=='pause'){mode='fly';$('card').hidden=true;return}
   if(mode=='title'){if(lvl<=1)lvl=tutDone?1:0;fails=0}else if(mode=='crash'||mode=='grass'){if(fails>=3){lvl=1;total=0;landed=0;fails=0}}else if(mode=='down'){if(lvl<1){doneTut();total=0;landed=0}lvl++;fails=0}begin()};
 const skip=()=>{audio();doneTut();lvl=1;total=0;landed=0;fails=0;begin()};
-$('alt').onclick=()=>{if(clock-endT<.35)return;if(mode=='title'&&tutDone){audio();lvl=0;total=0;landed=0;fails=0;begin()}else skip()};
-$('sk').onclick=skip;
+const skipLevel=()=>{audio();lvl++;fails=0;begin()}; // no points for a skipped level, and the tries start fresh
+$('alt').onclick=()=>{if(clock-endT<.35)return;if(mode=='title'){if(tutDone){audio();lvl=0;total=0;landed=0;fails=0;begin()}else skip()}else if(lvl<1)skip();else skipLevel()};
+$('sk').onclick=()=>lvl<1?skip():skipLevel();
 // Lessons: shown in a box under the map. A step with ok waits for Got it, a step with go waits for that control; both hold the sim still meanwhile.
 const near=()=>{const to=(L.padC-h.x)*h.dir;return to>-len2()&&to<620},sign=()=>(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<190&&(q.x-h.x)*h.dir>-120&&Math.abs(q.y-h.y)<230);
 const kt=()=>Math.abs(h.vx)*P.kt,entry=()=>inp.col<.12&&inp.cyc>.25,keyAft=()=>kb?'A':'left on the right side';
@@ -365,7 +366,7 @@ function lesson(){if(mode!='fly')return null;const Q=LES[lvl];if(!Q)return null;
     if(s.go?s.go():s.ok?les.okd:s.until?s.until()||clock-les.t>s.max:clock-les.t>s.show){les.i++;les.on=0;continue}
     return{m:s.m(),hold:!!(s.go||s.ok),ok:!!s.ok}}}
 $('snd').onclick=()=>{sound=!sound;$('snd').style.opacity=sound?1:.45};
-const pause=()=>{if(mode=='fly'){mode='pause';ptr.clear();stick=inp.cyc=0;inp.start=false;card('Paused','Rotor RPM '+Math.round(h.r*100)+'%, '+Math.round(h.y)+' feet to go.','Resume',lvl<1&&'Skip tutorial')}};
+const pause=()=>{if(mode=='fly'){mode='pause';ptr.clear();stick=inp.cyc=0;inp.start=false;card('Paused','Rotor RPM '+Math.round(h.r*100)+'%, '+Math.round(h.y)+' feet to go.','Resume',lvl<1?'Skip tutorial':'Skip level')}};
 // Rounds leave along the fuselage line: nose up shoots up, nose down shoots down.
 // Pistol: the pilot leans out and fires six rounds per auto along the nose. Hits take out every obstacle except storm clouds.
 let rk=[],ammo=6,lastShot=-9,reloadAt=0;const RELOAD=200; // every 200 points earns a reload; it is used the moment the pistol runs empty
@@ -388,12 +389,13 @@ function rockets(d){for(const q of rk){q.x+=q.vx*d;q.y+=q.vy*d;q.vy-=20*d;q.l-=d
     if(q.y<=0){q.l=0;bits.push({smoke:1,x:q.x,y:3,vx:0,vy:12,a:0,l:.6,r:4})}}
   rk=rk.filter(q=>q.l>0)}
 // wind streaks and blown rain, thicker and faster the closer you are to a storm wall (or a storm cloud)
+const hs=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)}; // fixed scatter: same spot each frame, no pattern
 function wind(K){const q=Math.max(h.turbQ||0,(h.cq||0)*.6);if(q<.02||mode=='title')return;const sd=h.x>0?-1:1,n=Math.round(22+90*q),sp=600+1100*q,dk=K.n==1;
   {const g=c.createLinearGradient(sd<0?W:0,0,sd<0?0:W,0);g.addColorStop(0,`rgba(40,50,62,${.38*q})`);g.addColorStop(.7,'rgba(40,50,62,0)');c.fillStyle=g;c.fillRect(0,0,W,H)} // storm-side haze
  
-  c.lineCap='round';for(let i=0;i<n;i++){const a=(i*0.618)%1,b=(i*0.377)%1,w=W+300,x=((a*w+sd*clock*sp*(0.7+b*.6))%w+w)%w-150,y=b*H+Math.sin(clock*3+i)*14*q,l=(50+110*a)*(0.7+q);
+  c.lineCap='round';for(let i=0;i<n;i++){const a=hs(i,4),b=hs(i,5),w=W+300,x=((a*w+sd*clock*sp*(0.7+b*.6))%w+w)%w-150,y=b*H+Math.sin(clock*3+i)*14*q,l=(50+110*a)*(0.7+q);
     for(const[k,lw,dy]of[[dk?'10,14,24':'55,75,95',2.6+2*b,1.5],[dk?'210,222,240':'255,255,255',1.4+1.8*b,0]]){c.strokeStyle=`rgba(${k},${(.3+.55*q)*(0.55+b*.45)*(dy?.45:1)})`;c.lineWidth=lw;c.beginPath();c.moveTo(x,y+dy);c.quadraticCurveTo(x-sd*l*.5,y+dy-6*Math.sin(clock*5+i),x-sd*l,y+dy+3*q);c.stroke()}}
-  c.strokeStyle=`rgba(${dk?'160,180,210':'110,135,160'},${.45*q})`;c.lineWidth=1.3;c.beginPath();for(let i=0;i<n*1.5;i++){const a=(i*0.733)%1,b=(i*0.291)%1,x=((a*W+sd*clock*sp*.8)%W+W)%W,y=((b*H+clock*520)%H);c.moveTo(x,y);c.lineTo(x-sd*14*q-3,y+12)}c.stroke()}
+  c.strokeStyle=`rgba(${dk?'160,180,210':'110,135,160'},${.45*q})`;c.lineWidth=1.3;c.beginPath();for(let i=0;i<n*1.5;i++){const a=hs(i,6),b=hs(i,7),v=.75+.5*hs(i,8),x=((a*W+sd*clock*sp*.8*v)%W+W)%W,y=((b*H+clock*520*v)%H),l=8+8*hs(i,9);c.moveTo(x,y);c.lineTo(x-(sd*14*q+3)*l/12,y+l)}c.stroke()}
 function drawRockets(){c.lineCap='round';for(const q of rk){const x=X(q.x),y=Y(q.y),m=Math.hypot(q.vx,q.vy)||1;c.strokeStyle='#ffe27acc';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-q.vx/m*22*S,y+q.vy/m*22*S);c.stroke();circ(x,y,1.8,'#fff6c2')}}
 // Fire and 180 act on press, not on click: phones drop the click when another finger is already down (on the collective).
 const press=(el,f)=>{let t=0;el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();t=performance.now();f()});el.addEventListener('click',()=>{if(performance.now()-t>600)f()})};
@@ -457,10 +459,10 @@ function finish(){
     else if(h.kind=='zap'){h.blown=h.air=true;h.zap=h.t;zapAt=clock;blast(h.x,h.y+12);for(let i=0;i<16;i++)bits.push({b:1,col:i%3?'#e5402a':'#2a2d31',w:4+Math.random()*8,x:h.x,y:h.y+12,vx:(Math.random()-.5)*230,vy:(Math.random()-.2)*130,a:Math.random()*6,l:2.6,air:1})}
     else if(h.y<3)explode();
     else{sfx(160,.6,'sawtooth',40);for(let i=0;i<26;i++)bits.push({x:h.x,y:h.y+12,vx:(Math.random()-.5)*120+h.vx*h.f*.3,vy:Math.random()*90,a:Math.random()*6,l:1.6,b:i<4})}
-    if(lvl>0)fails++;const nb=total>best;save();hud();setTimeout(()=>lvl<1?card('Not quite',h.why+' Give it another go, or skip to level 1.','Try again','Skip tutorial'):fails>=3?card(nb?'New best: '+total:'Game over: '+total,h.why+' That was your third try at '+nm(lvl).toLowerCase()+', so it\'s back to level 1.'+(landed?` ${landed} good landing${landed>1?'s':''}.`:''),'Start over'):card(fails==2?'Last try':'Try '+(fails+1)+' of 3',h.why+` You keep your ${total} points. ${3-fails} ${3-fails>1?'tries':'try'} left at ${nm(lvl).toLowerCase()}.`,'Try again'),h.kind=='rotor'?2300:h.air||h.y<3?2000:1000)}
+    if(lvl>0)fails++;const nb=total>best;save();hud();setTimeout(()=>lvl<1?card('Not quite',h.why+' Give it another go, or skip to level 1.','Try again','Skip tutorial'):fails>=3?card(nb?'New best: '+total:'Game over: '+total,h.why+' That was your third try at '+nm(lvl).toLowerCase()+', so it\'s back to level 1.'+(landed?` ${landed} good landing${landed>1?'s':''}.`:''),'Start over'):card(fails==2?'Last try':'Try '+(fails+1)+' of 3',h.why+` You keep your ${total} points. ${3-fails} ${3-fails>1?'tries':'try'} left at ${nm(lvl).toLowerCase()}.`,'Try again','Skip level'),h.kind=='rotor'?2300:h.air||h.y<3?2000:1000)}
   else if(h.state=='grass'){mode='grass';const lost=total;total=0;if(lvl>0)fails++;hud();sfx(330,.25);
     for(let i=0;i<12;i++)bits.push({x:h.x+(Math.random()-.5)*40,y:2,vx:(Math.random()-.5)*90,vy:Math.random()*12,a:0,l:1,d:1});
-    setTimeout(()=>lvl<1?card('In the grass',h.why+' Safe, but you need the pad. Give it another go, or skip to level 1.','Try again','Skip tutorial'):card('In the grass',`${Math.round(h.sink*60)} fpm at ${Math.round(h.gs*P.kt)} knots. ${h.why} Safe, but off the pad, so you lose all your points${lost?' ('+lost+')':''}. ${fails>=3?'That was your third try, so it\'s back to level 1.':(3-fails)+' '+(3-fails>1?'tries':'try')+' left at '+nm(lvl).toLowerCase()+'.'}`,fails>=3?'Start over':'Try again'),900)}
+    setTimeout(()=>lvl<1?card('In the grass',h.why+' Safe, but you need the pad. Give it another go, or skip to level 1.','Try again','Skip tutorial'):card('In the grass',`${Math.round(h.sink*60)} fpm at ${Math.round(h.gs*P.kt)} knots. ${h.why} Safe, but off the pad, so you lose all your points${lost?' ('+lost+')':''}. ${fails>=3?'That was your third try, so it\'s back to level 1.':(3-fails)+' '+(3-fails>1?'tries':'try')+' left at '+nm(lvl).toLowerCase()+'.'}`,fails>=3?'Start over':'Try again',fails<3&&'Skip level'),900)}
   else{mode='down';landed++;const rn=L.g.filter(q=>q.k=='ring').length,all=got==rn;total+=h.pts+(all?150:0);save();hud();sfx(660,.15);setTimeout(()=>sfx(990,.3),130);
     for(let i=0;i<16;i++)bits.push({x:h.x+(Math.random()-.5)*40,y:2,vx:(Math.random()-.5)*110,vy:Math.random()*14,a:0,l:1.1,d:1});
     const t=h.sink<5&&h.spot<45?'Greaser on the spot':h.sink<5?'Greaser':h.sink<10?'Good landing':'Firm, but it flies again';
@@ -520,7 +522,7 @@ function draw(){
 function scene(){
   if(mode!='pause'&&mode!='title')ax+=((W<700?.5-.15*h.f:.5-.2*h.f)-ax)*.05;const K=skies[Math.max(0,lvl-1)%4],cam=Math.max(h.y,(Hv*(W<=560?.4:Hv<460?.46:.55)-46)/S);gy=Hv*(mode=='title'?.2:W<=560?.6:Hv<460?.54:.45)+cam*S;
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,K.a);g.addColorStop(1,K.b);c.fillStyle=g;c.fillRect(-30,-30,W+60,H+60);
-  if(K.n==1)for(let i=0;i<60;i++)circ((i*97.3)%W,(i*53.7)%(H*.7),i%5?.8:1.5,'#dfe9ff');
+  if(K.n==1)for(let i=0;i<70;i++){const b=hs(i,3);circ(hs(i,1)*W,hs(i,2)*H*.7,b<.15?1.6:b<.45?1.1:.7,b<.15?`rgba(223,233,255,${.75+.25*Math.sin(clock*2+i)})`:'#dfe9ffcc')}
   circ(W*.78,H*.3,K.n==1?22:34,K.n==1?'#f2ecd2':K.n?'#ffd98a':'#fff6d8');
   c.fillStyle=K.n==1?'#2a456e':K.n?'#e7a08c':'#eef6ee';for(let i=0;i<5;i++){const x=((i*260-h.x*.18*S)%1300+1300)%1300-160,y=H*(.14+.09*(i*2%5));for(const[a,b,p,q]of[[0,0,46,11],[18,-9,24,13],[-14,-6,18,10]]){c.beginPath();c.ellipse(x+a,y+b,p,q,0,0,7);c.fill()}}
   const up=cl(h.y/(L.a0||P.A0),0,1);ridge(.08,H*(.97+.12*up),H*.34,K.f[0],150);ridge(.18,H*(1+.24*up),H*.24,K.f[1],110);ridge(.36,H*(1.02+.42*up),H*.15,K.f[2],80);
@@ -655,7 +657,7 @@ if(h.started){h.started=false;sfx(70,.5,'sawtooth',180);setTimeout(()=>sfx(520,.
   controls();$('tn').classList.toggle('on',!!h.turn);$('es').style.setProperty('--p',(h.starts?0:Math.min(100,h.crank/P.crank*100))+'%');$('es').classList.toggle('dead',h.starts>0&&!h.pow&&mode=='fly');$('es').classList.toggle('run',h.pow&&mode=='fly');
   if(mode!='fly')lesNow=null;$('app').classList.toggle('cd',!$('card').hidden);const m=lesNow?'':tip();$('tip').classList.toggle('lo',h.y>220);if(m!=tipNow)$('tip').textContent=tipNow=m;
   $('les').hidden=!lesNow;if(lesNow){if($('lm').textContent!=lesNow.m)$('lm').textContent=lesNow.m;$('lok').hidden=!lesNow.ok}
-  const sk=!(lvl<1&&(mode=='fly'||mode=='pause'));if($('sk').hidden!=sk){$('sk').hidden=sk;placeMap()}
+  const sk=!(mode=='fly'||mode=='pause'),skt=W<720?'Skip':lvl<1?'Skip tutorial':'Skip level';if($('sk').textContent!=skt){$('sk').textContent=skt;$('sk').ariaLabel=lvl<1?'Skip tutorial':'Skip level';placeMap()}if($('sk').hidden!=sk){$('sk').hidden=sk;placeMap()}
   if(W)draw();requestAnimationFrame(frame);
 }
 const boot=d=>{if(d?.lvl>1||d?.total){lvl=d.lvl;total=d.total;landed=d.landed;fails=d.fails||0}if(best)$('best').textContent='Best score '+best;L.o=[];titleCard();hud();requestAnimationFrame(frame)};
