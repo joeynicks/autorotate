@@ -101,10 +101,10 @@ const P={hardFpm:1200,maxKt:42, // touchdown limits: descent rate and ground spe
   cushion:1.35,      // collective works better in the last 30 ft (ground effect)
   gust:1.5, // ft/s, typical size of the everyday gusts on airspeed
   lsRate:1.6,slowPull:.45, // how fast the extra low-airspeed sink builds (per second)
-  cruise:85,sink:22,A0:2000,kt:.765,
+  cruise:85,sink:22,A0:2800,kt:.765,ws:1.7, // ws: up high the world goes by this much faster than the knots alone would make it, across and down alike, so glide angles hold
   lift:33,          // how hard full collective fights the sink
   crank:2.5,run:4.5,     // air restart: seconds to hold the starter, seconds of power; it only catches once a run
-  zapRpm:.13,cloudRpm:.08,turbZone:380,zapZone:240, // storm: RPM lost to a strike, feet from the wall where bumps and lightning start
+  zapRpm:.13,cloudRpm:.08,turbZone:540,zapZone:340, // storm: RPM lost to a strike, feet from the wall where bumps and lightning start
   birdRpm:.12,jumpRpm:.18,jumpSpeed:.65, // rotor RPM lost to birds and to a jumper, airspeed kept after a jumper
   trim:.2,          // lever position that gives the normal glide
   rpmDown:1.09,     // RPM the rotor settles at with the lever full down
@@ -116,53 +116,54 @@ const P={hardFpm:1200,maxKt:42, // touchdown limits: descent rate and ground spe
   sm:1250,vm:60,kq:.9,s0:3400, // descent polar: least sink (fpm) at vm knots, growth above and below; best glide falls near 70 kt
   osr:1.1,glideKt:70,bandLo:60,bandHi:70,steepKt:50}; // osr: rotor red line; the rest is what the cues tell you // hx: hull length for collisions (bigger helicopters are longer)
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pace=(L,y)=>1+(P.ws-1)*cl((y-(L.padH||0)-60)/200,0,1); // full speed above 260 ft over the pad, easing to 1 by 60 ft so the flare and touchdown keep their timing
 function rng(s){return()=>{s=s*1664525+1013904223>>>0;return s/4294967296}}
 // Course: the pad sits at x=0 in the middle. The route crosses back and forth between two storms, 180 at each end,
 // and is built around a flyable reference path of stretched and steep runs. A few wide blimps and storm clouds cover the rest, so no column of air is a free ride down.
 function makeLevel(n,seed,mis){
   mis=mis||misFor(n);const M=MIS[mis],padH=M.padH||0,tgt=92+padH+(mis=='confined'?55:0),plen=n<1?560:M.len||Math.max(290,420-n*18);
   // 0 is the tutorial and 1 a straight-in auto, both empty skies; 2 adds one 180; from 3 on, two 180s, wind, storm clouds and traffic
-  const R=rng(seed),easy=n<=1,turns=easy?0:n==2?1:2,last=turns%2?-1:1,A=n<1?1500:n==1?1200:n==2?1600:P.A0,flip=n>1&&R()<.5?-1:1,wind=n<3?0:last*Math.round(R()*Math.min(16,4+n*2)); // wind is against you on final
-  const gap=Math.max(88,114-n*3),dx=Math.max(215,265-n*7),hard=Math.min(1.2,.6+n*.1),W=dir=>P.cruise/(P.cruise-wind*dir);
+  const R=rng(seed),easy=n<=1,turns=easy?0:n==2?1:2,last=turns%2?-1:1,A=n<1?2000:n==1?1700:n==2?2250:P.A0,flip=n>1&&R()<.5?-1:1,wind=n<3?0:last*Math.round(R()*Math.min(16,4+n*2)); // wind is against you on final
+  const gap=Math.max(118,146-n*3.5),dx=Math.max(350,425-n*10),hard=Math.min(1.2,.6+n*.1),W=dir=>P.cruise/(P.cruise-wind*dir);
   let o,ref,B,x0;
   // airborne obstacle: side 1 sits above the gap edge y, -1 below it
   const air=(x,y,side,leg)=>{const k=R(),cs=n<3?0:Math.min(.3,.08+(n-3)*.055),q=k<.4||n<3&&k<.6?{t:'balloon',r:30}:k<1-cs?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72};o.push({...q,x,y:y+side*(q.r+(q.rx||0)*.2+(side<0&&q.t=='balloon'?4:0)),hue:R(),leg})};
   const skip=n<1?1:easy?.8:Math.max(.1,.42-n*.06);
   for(let tries=0;tries<400;tries++){
-    o=[];B=1180+R()*200;x0=turns==2?-B+250:turns==1?-B-900-R()*1600:-270-(A-92)/(n<1?.25+R()*.02:.25+R()*.05)-(n<1?700:0);let x=x0,y=A,steep=R()<.5,run=0,legs=2+(R()<.5);ref=[[x,y,0]];
+    o=[];B=1660+R()*280;x0=turns==2?-B+350:turns==1?-B-1250-R()*2200:-270-(A-92)/(n<1?.25+R()*.02:.25+R()*.05)-(n<1?1000:0);let x=x0,y=A,steep=R()<.5,run=0,legs=2+(R()<.5);ref=[[x,y,0]];
     const s=()=>steep?.325+hard*.05:.225-hard*.015;
     for(let leg=0;leg<turns;leg++){const dir=leg%2?-1:1,w=W(dir),end=dir*B;
-      const first=leg?310:400;x+=dir*first;y-=first*.265*w;
-      while((end-x)*dir>150){ref.push([x,y,leg]);const k=R();if(R()>skip){if(k<.6)air(x,y+gap*.5,1,leg);if(k>.4)air(x,y-gap*.5,-1,leg)}
+      const first=leg?440:560;x+=dir*first;y-=first*.265*w;
+      while((end-x)*dir>210){ref.push([x,y,leg]);const k=R();if(R()>skip){if(k<.6)air(x,y+gap*.5,1,leg);if(k>.4)air(x,y-gap*.5,-1,leg)}
         const d=Math.min(dx,(end-x)*dir),ny=y-s()*w*d;
         x+=dir*d;y=ny;if(++run>=legs){steep=!steep;run=0;legs=2+(R()<.5)}}
-      y-=Math.max(0,(end-x)*dir)*.27*w;x=end;ref.push([x,y,leg],[x+dir*90,y-52,leg],[x,y-104,leg+1]);y-=104}
+      y-=Math.max(0,(end-x)*dir)*.27*w;x=end;ref.push([x,y,leg],[x+dir*140,y-72,leg],[x,y-144,leg+1]);y-=144}
     // final, in among the towers
     const w=W(last),px=-last*(mis=='confined'?300:270),fs=(y-tgt)/Math.abs(px-x);if(fs/w<.235||fs/w>.335){if(tries<399)continue}
-    let k=0;for(let q=turns?310:640;q<Math.abs(px-x)-120;q+=dx){const gx=x+last*q,gy=y-fs*q+(k++%2?9:-9),lo=gy-gap*.5;ref.push([gx,gy,turns]);
+    let k=0;for(let q=turns?440:760;q<Math.abs(px-x)-120;q+=dx){const gx=x+last*q,gy=y-fs*q+(k++%2?9:-9),lo=gy-gap*.5;ref.push([gx,gy,turns]);
       if(lo<380&&!M.water&&R()<(n<1?0:easy?.3:1)){if(R()<.4)o.push({t:'bldg',x:gx,h:lo-6,w:54,leg:turns});else o.push({t:'tower',x:gx,h:lo,leg:turns})}if(R()<(n<1?0:easy?.15:.6))air(gx,gy+gap*.5,1,turns)}
     ref.push([px,tgt,turns],...(mis=='confined'?[[-last*plen/2,60,turns],[-last*20,0,turns]]:[[-last*40,padH,turns]]));if(n>0&&mis=='field')o.push({t:'pylon',x:px,h:42,leg:turns});break}
-  const len=plen,lz=[-len/2,len/2],SL=Math.min(-B-450,x0-(turns<2?1100:700)),SR=B+450;
+  const len=plen,lz=[-len/2,len/2],SL=Math.min(-B-640,x0-(turns<2?1550:1000)),SR=B+640;
   const near=(a,b,leg)=>{let m=1e9;for(let i=1;i<ref.length;i++){const p=ref[i-1],q=ref[i];if(p[2]===leg&&q[2]===leg)continue;for(let k=0;k<=12;k++)m=Math.min(m,Math.hypot(p[0]+(q[0]-p[0])*k/12-a,p[1]+(q[1]-p[1])*k/12-b))}return m};
   const clear=(b,leg,m)=>(b.rx?[-b.rx,0,b.rx]:[0]).every(d=>near(b.x+d,b.y,leg)>m);
-  const all=o.filter(b=>b.r==null||clear(b,b.leg,b.r+62));
+  const all=o.filter(b=>b.r==null||clear(b,b.leg,b.r+84));
   // ground obstacles away from the pad, kept well under the route
-  for(let a=SL+250;a<=SR-250&&n>0&&!M.water;a+=(easy?620:170)+R()*80){if(Math.abs(a)<330||all.some(q=>q.h!=null&&Math.abs(q.x-a)<130))continue;
+  for(let a=SL+250;a<=SR-250&&n>0&&!M.water;a+=(easy?700:210)+R()*100){if(Math.abs(a)<330||all.some(q=>q.h!=null&&Math.abs(q.x-a)<130))continue;
     let h=70+R()*200;while(h>40&&[0,.25,.5,.75,1].some(k=>near(a,h*k,-1)<85))h-=15;if(h>40)all.push(R()<.6?{t:'bldg',x:a,h,w:54}:{t:'tower',x:a,h})}
   // mission scenery that is also in the way: trees around a confined area, the bridge at the far end of a ship's deck
   if(mis=='confined')for(const sd of[-1,1])for(let k=0;k<4;k++)all.push({t:'tree',x:sd*(len/2+16+k*30+R()*8),h:sd==-last?44+k*10+R()*5:62+R()*18-k*4,w:30,leg:turns});
   if(mis=='ship')all.push({t:'bridge',x:last*(len/2+22),h:padH+36,w:40,leg:turns});
   // cover the columns of air beside the storms, and the middle too on later autos
-  for(let a=-B-420;a<=B+420&&!easy;a+=50){const want=(Math.abs(a)>B-60?1:0)+(n>2?1:0);
+  for(let a=-B-590;a<=B+590&&!easy;a+=74){const want=(Math.abs(a)>B-60?1:0)+(n>2?1:0);
     for(let t=0;t<50&&all.filter(q=>q.r>15&&Math.abs(q.x-a)<(q.rx||30)+16).length<want;t++){
       const b={...(R()<(n<3?1:Math.max(.5,.85-(n-3)*.09))?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72}),x:a+45*R(),y:330+R()*(A-550),hue:R()};
-      if(clear(b,-1,112)&&!(b.y>1800&&b.x<x0)&&all.every(q=>q.r==null?b.y-q.h>130||Math.abs(b.x-q.x)>130:Math.abs(b.x-q.x)>(b.rx+(q.rx||30)+75)||Math.abs(b.y-q.y)>150))all.push(b)}}
+      if(clear(b,-1,138)&&!(b.y>1800&&b.x<x0)&&all.every(q=>q.r==null?b.y-q.h>130||Math.abs(b.x-q.x)>130:Math.abs(b.x-q.x)>(b.rx+(q.rx||30)+75)||Math.abs(b.y-q.y)>150))all.push(b)}}
   // rings sit on the route between gates, stars hang below it and take a dive and a stretch to reach
-  const g=[];for(let i=1;i<ref.length;i++){const p=ref[i-1],q=ref[i];if(p[2]!=q[2]||Math.abs(p[0]-q[0])<190||q[1]<150)continue;const mx=(p[0]+q[0])/2;if(mx>SL+650&&mx<SR-650&&R()<.85)g.push({k:'ring',x:(p[0]+q[0])/2,y:(p[1]+q[1])/2+(R()-.5)*44})}
-  for(let t=0;t<300&&g.filter(q=>q.k=='star').length<5;t++){const x=SL+500+R()*(SR-SL-1000),y=260+R()*(A-550),m=near(x,y,-1);
+  const g=[];for(let i=1;i<ref.length;i++){const p=ref[i-1],q=ref[i];if(p[2]!=q[2]||Math.abs(p[0]-q[0])<190||q[1]<150)continue;const mx=(p[0]+q[0])/2;if(mx>SL+900&&mx<SR-900&&R()<.85)g.push({k:'ring',x:(p[0]+q[0])/2,y:(p[1]+q[1])/2+(R()-.5)*44})}
+  for(let t=0;t<300&&g.filter(q=>q.k=='star').length<5;t++){const x=SL+700+R()*(SR-SL-1400),y=260+R()*(A-550),m=near(x,y,-1);
     if(m>62&&m<118&&near(x,y+60,-1)<m&&all.every(q=>q.r==null?y-q.h>70||Math.abs(x-q.x)>80:Math.hypot(Math.max(0,Math.abs(x-q.x)-(q.rx||0)),y-q.y)>80)&&g.every(q=>Math.hypot(x-q.x,y-q.y)>260))g.push({k:'star',x,y})}
   // turn signs mark where to start each 180; nothing to collect beyond them
-  for(let i=1;i<ref.length;i++)if(ref[i][2]!=ref[i-1][2])g.push({k:'turn',x:ref[i][0],y:ref[i][1]+104+14,d:Math.sign(ref[i][0])});
+  for(let i=1;i<ref.length;i++)if(ref[i][2]!=ref[i-1][2])g.push({k:'turn',x:ref[i][0],y:ref[i][1]+144+14,d:Math.sign(ref[i][0])});
   // half the later autos are mirrored, so you start from the other side
   const m=q=>{q.x*=flip;if(q.d)q.d*=flip};all.forEach(m);g.forEach(m);ref.forEach(p=>p[0]*=flip);
   return{g,R,n,a0:A,turns,mis,padH,water:!!M.water,heave:M.heave||0,hard:n<1?1600:n==1?1400:0,wind:wind*flip,last:last*flip,dir0:flip,x0:x0*flip,lz,padC:0,o:all,ref,gap,storm:flip>0?{L:SL,R:SR,floor:-99}:{L:-SR,R:-SL,floor:-99},fail:2.2+R()*2.6}; // fail: seconds of powered cruise before the engine quits
@@ -170,17 +171,17 @@ function makeLevel(n,seed,mis){
 // Traffic: an airplane, parachutists or a flock crosses ahead every so often, aimed near where you will be, not right at you
 function traffic(h,L,d){
   if(!L.R||L.n<2||h.first||h.turn||h.y<330)return;h.next=(h.next??4)-d;if(h.next>0)return;
-  const R=L.R,n=L.n,k=n<3?.7+R()*.3:R(),D=h.dir,S=-h.vy,sg=R()<.5?-1:1,off=sg*(Math.max(30,52-n*3)+R()*70);h.next=(n<3?16:Math.max(5.5,11-n*.6))+R()*5;
+  const R=L.R,n=L.n,k=n<3?.7+R()*.3:R(),D=h.dir,ps=h.k||1,S=-h.vy*ps,V=h.vx*ps,sg=R()<.5?-1:1,off=sg*(Math.max(46,70-n*3)+R()*85);h.next=(n<3?16:Math.max(5.5,11-n*.6))+R()*5;
   const put=(q,ahead,close)=>L.o.push({...q,m:1,x:h.x+D*ahead,y:h.y+12-S*ahead/close+off});
-  if(k<.36)put({t:'plane',r:9,rx:27,v:-D*95,vy:0},1150,h.vx+95);
-  else if(k<.68)for(let i=0,c=2+(R()<.4);i<c;i++)L.o.push({t:'chute',m:1,r:14,v:(R()-.5)*8,vy:-11,x:h.x+D*(640+i*80),y:h.y+12-(S-11)*(640+i*80)/h.vx+off+sg*(28+i*42)});
-  else put({t:'birds',r:12,v:-D*26,vy:0},700,h.vx+26);
+  if(k<.36)put({t:'plane',r:9,rx:27,v:-D*140,vy:0},1650,V+140);
+  else if(k<.68)for(let i=0,c=2+(R()<.4);i<c;i++)L.o.push({t:'chute',m:1,r:14,v:(R()-.5)*8,vy:-11,x:h.x+D*(1000+i*110),y:h.y+12-(S-11)*(1000+i*110)/V+off+sg*(28+i*42)});
+  else put({t:'birds',r:12,v:-D*36,vy:0},1080,V+36);
 }
 // heading: dir is 1 right, -1 left; turn runs 0 to 1 through a 180; f is how much of the fuselage faces right
 // Autorotation descent rate (fpm) against airspeed (kt), lever down at normal RPM: lowest around 60 kt, best glide near 70,
 // climbing steadily below 60 to about 4,650 fpm with no airspeed, and rising again toward the red line.
 const sinkFpm=v=>v<P.vm?P.sm+P.s0*(1-Math.max(0,v)/P.vm)**1.15:P.sm+P.kq*(v-P.vm)**2;
-const newHeli=L=>({x:L?L.x0-(P.cruise*L.dir0-L.wind)*L.fail:0,y:L?L.a0:P.A0,vx:P.cruise,vy:0,r:1.04,eng:1.04,pow:true,first:true,powEnd:L?L.fail:0,crank:0,starts:0,tk:0,col:.55,cyc:0,dir:L?L.dir0:1,turn:0,f:L?L.dir0:1,s:0,t:0,over:0,state:'fly'});
+const newHeli=L=>({x:L?L.x0-(P.cruise*L.dir0-L.wind)*L.fail*P.ws:0,y:L?L.a0:P.A0,vx:P.cruise,vy:0,r:1.04,eng:1.04,pow:true,first:true,powEnd:L?L.fail:0,crank:0,starts:0,tk:0,col:.55,cyc:0,dir:L?L.dir0:1,turn:0,f:L?L.dir0:1,s:0,t:0,over:0,state:'fly'});
 // Missions: where the pad is. hospital: rooftop pad. confined: trees close on both sides. rig: platform over water. ship: heaving deck.
 const MIS={field:{name:'Field'},hospital:{name:'Hospital rooftop',short:'Hospital',padH:90,len:200},confined:{name:'Confined area',short:'Confined area',len:260},rig:{name:'Oil rig',short:'Oil rig',padH:70,len:220,water:1},ship:{name:'Ship deck',short:'Ship',padH:26,len:200,water:1,heave:5}};
 const misFor=n=>n<3?'field':['field','hospital','confined','rig','ship'][(n-3)%5];
@@ -189,7 +190,7 @@ const onPad=(L,x)=>x>=L.lz[0]&&x<=L.lz[1],gnd=(L,x,t)=>onPad(L,x)?deckY(L,t):0;
 function step(h,L,inp,d){
   h.t+=d;const ag=h.y-gnd(L,h.x,h.t);h.agl=ag; // height above whatever is underneath
   if(inp.turn){inp.turn=false;if(h.turn)h.back=!h.back; // pressed again mid-turn: swing back to the old heading (again: carry on)
-    else if(h.y>70){h.back=false;h.turn=1e-6;const q=(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&Math.abs(q.x-h.x)<240&&Math.abs(q.y-h.y)<230);if(q){q.got=true;(h.ev||=[]).push(q)}}}
+    else if(h.y>70){h.back=false;h.turn=1e-6;const q=(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&Math.abs(q.x-h.x)<370&&Math.abs(q.y-h.y)<300);if(q){q.got=true;(h.ev||=[]).push(q)}}}
   if(h.turn){h.turn+=(h.back?-1:1)*d/((h.pow?P.turnT*.55:P.turnT)*cl(h.vx/P.cruise,.7,1.3));if(h.turn>=1){h.turn=0;h.dir*=-1}else if(h.turn<=0){h.turn=0;h.back=false}}
   const ang=Math.PI*h.turn;h.f=h.dir*Math.cos(ang);h.s=Math.sin(ang);
   // inp.col 0 (down) to 1 (up), inp.cyc -1 (forward) to 1 (aft)
@@ -221,14 +222,14 @@ function step(h,L,inp,d){
   if(!h.pow)h.r-=1.6*Math.max(0,.8-h.r)*Math.max(0,h.col-.45)*cl((ag-40)/40,0,1)*d; // below 80% with pitch still in, blade drag runs away: RPM keeps falling until the lever comes down or the rotor stalls
   if(h.r>P.osr){h.over+=d;h.os=(h.os||0)+d}else h.os=Math.max(0,(h.os||0)-3*d); // os: how long past the red line, right now
   h.horn=h.r<.97&&h.col>.03;  // like the R22: 97%, silent with the lever full down
-  const gx=h.vx*h.f-L.wind;h.x+=gx*d;h.y+=h.vy*d;
+  const gx=h.vx*h.f-L.wind;h.k=pace(L,h.y);h.x+=gx*h.k*d;h.y+=h.vy*h.k*d;
   if(h.tk>0){const e=Math.min(1,(h.t-h.fT)/.3)*h.tk;h.vx+=7*e*d;h.vset=(h.vset??h.vx)+7*e*d;h.tk=Math.max(0,h.tk-(.4+2.2*aft)*d)} // aft cyclic checks the tuck
   h.pitch=-4+24*aft-26*fwd-(h.tk>0?15*Math.min(1,(h.t-h.fT)/.3)*h.tk:0);
   const end=(why,kind)=>{h.state='crash';h.why=why;h.kind=kind};
   if(h.os>2.5)return end('Rotor overspeed. The blades let go after 2.5 seconds past 110%. Raise the collective to hold RPM down, especially in turns.','rotor');
   if(h.r<.62&&ag>20)return end('Rotor stalled. Lower the collective as soon as the engine quits.');
   const a=h.pitch*Math.PI/180,pts=[[0,12],[14,10],[-32,16],[-24,26],[24,26],[0,26]].map(([x,y])=>[x*P.hx,y]).map(([x,y])=>[h.x+(x*Math.cos(a)-(y-12)*Math.sin(a))*h.f,h.y+12+x*Math.sin(a)+(y-12)*Math.cos(a)]);
-  traffic(h,L,d);if(L.o.some(o=>o.m&&Math.abs(o.x-h.x)>1500))L.o=L.o.filter(o=>!o.m||Math.abs(o.x-h.x)<1500);
+  traffic(h,L,d);if(L.o.some(o=>o.m&&Math.abs(o.x-h.x)>2200))L.o=L.o.filter(o=>!o.m||Math.abs(o.x-h.x)<2200);
   if(L.g)for(const q of L.g)if(!q.got&&q.k!='turn'&&Math.abs(q.x-h.x)<30&&Math.abs(q.y-h.y-12)<(q.k=='ring'?27:32)){q.got=true;if(q.k=='ring'){h.combo=(h.combo||0)+1;q.mult=Math.min(4,h.combo)}(h.ev||=[]).push(q)} // rings in a row without a hit multiply, up to x4
   for(const o of L.o){
     if(o.v){o.x+=o.v*d;o.y+=(o.vy||0)*d};
@@ -249,7 +250,7 @@ function step(h,L,inp,d){
     h.tb=(h.tb||0)+((Math.random()*2-1)*2.4-(h.tb||0))*4*d;h.tv=(h.tv||0)+((Math.random()*2-1)*2.4-(h.tv||0))*3*d;
     if(q>0){h.r+=h.tb*.75*q*d;h.vy+=h.tv*26*q*d*3;h.vx+=h.tb*14*q*d}h.turbQ=q;
     const z=cl(1-g/P.zapZone,0,1);if(z>0&&h.t-(h.zap??-9)>1.6&&Math.random()<d*(.15+1.1*z)){h.vx-=(4+Math.random()*6)/P.kt;h.vset=h.vx-(h.gw||0);h.zap=h.t;h.zaps=(h.zaps||0)+1;h.combo=0;h.r-=P.zapRpm;(h.ev||=[]).push({k:'zap',x:h.x,y:h.y});
-      if(h.zaps>=2)return end('Struck by lightning twice. Stay at least 250 feet from the storm wall.','zap')}}
+      if(h.zaps>=2)return end('Struck by lightning twice. Stay at least 350 feet from the storm wall.','zap')}}
   // small storm clouds: gusts around them shake RPM; under and beside them, lightning knocks RPM down (no limit on these)
   if(!h.first){let cq=0;for(const o of L.o){if(o.t!='cloud'||Math.abs(o.x-h.x)>260)continue;const e=Math.hypot(Math.max(0,Math.abs(h.x-o.x)-o.rx),h.y+12-o.y)-o.r;
       cq=Math.max(cq,cl(1-e/140,0,1));const z=cl(1-e/60,0,1);
@@ -284,7 +285,7 @@ let mapR={x:20,y:60,w:300,h:50};
 function placeMap(){if(!W)return;const sb=$('stage').getBoundingClientRect(),R=e=>e.getBoundingClientRect(),il=R($('info')).right-sb.left+22,bl=R($('top').querySelector('button:not([hidden])')).left-sb.left-12,top=R($('top')).top-sb.top;
   if(bl-il>=(H<460?100:200)){$('app').style.setProperty('--topB',(R($('top')).bottom-R($('app')).top+6)+'px');const w=Math.min(H<460?240:320,bl-il);mapR={x:Math.max(il,(W-w)/2),y:top,w,h:H<460?34:56}}
   else{$('app').style.setProperty('--topB',(R($('top')).bottom-R($('app')).top+6)+'px');const y=Math.max(R($('tlc')).bottom,R($('trc')).bottom)-sb.top+8;mapR={x:12,y,w:W-24,h:42}}
-  $('stage').style.setProperty('--tipTop',(mapR.y+mapR.h+10)+'px')}
+  $('stage').style.setProperty('--tipTop',(mapR.y+mapR.h+(H<460?18:10))+'px')}
 const rs=new ResizeObserver(()=>{const b=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;inset=0;Hv=H-12;placeMap();cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);S0=Math.min(cl(W/430,.88,1.45),Hv/330);S=S0*zm});rs.observe($('stage'));
 
 // gauges
@@ -326,7 +327,7 @@ function controls(){const nf=h.f<0?-1:1;if(nf!=noseDir){noseDir=nf;$('cL').textC
   const u=[...ptr.values()].map(x=>x.k);$('kl').classList.toggle('on',u.includes('col'));$('kc').classList.toggle('on',u.includes('cyc'))}
 
 // sound
-let ac,stw,sg,NB,an1=1,lastMix=0,tickT=0,tm,tn=[],rot2,rg2,horn,hg,rotor,rg,whine,wg,eng,eg;
+let aw,ag2,ac,stw,sg,NB,an1=1,lastMix=0,tickT=0,tm,tn=[],rot2,rg2,horn,hg,rotor,rg,whine,wg,eng,eg;
 // Rotor: a loop of blade swishes whose playback rate follows RPM, so beat and pitch rise and fall together.
 function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();
  const osc=(type,f,out)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=0;o.connect(g).connect(out);o.start();return[o,g]},
@@ -343,6 +344,8 @@ function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webki
  // Chinook rotors: two three-bladed disks at 225 RPM, meshed, so 22.5 blades pass a second, the aft disk slapping harder. Four seconds is 15 turns, 90 blades.
  {const n=sr*4,bb=ac.createBuffer(1,n,sr),d=bb.getChannelData(0);let a=0,c=0;for(let k=0;k<90;k++){const at=Math.round(k*n/90),v=(k%2?1:.5)*(.93+.07*Math.cos(k*2*Math.PI/6)),L=Math.round(sr*.085);for(let i=0;i<L;i++){const t=i/sr,w=Math.random()*2-1;a+=(w-a)*.16;c+=(a-c)*.16;d[(at+i)%n]+=v*Math.min(1,t/.003)*(1.5*c*Math.exp(-t*34)+.62*Math.sin(2*Math.PI*(62*t+1.6*(1-Math.exp(-t*60))))*Math.exp(-t*42)+.5*a*Math.exp(-t*95))}}
   rot2=ac.createBufferSource();rot2.buffer=bb;rot2.loop=true;rg2=ac.createGain();rg2.gain.value=0;rot2.connect(rg2).connect(filt('lowpass',1800,.5));rot2.start()}
+ {const n=sr*3,wb=ac.createBuffer(1,n,sr),d=wb.getChannelData(0);let a=0,b=0;for(let i=0;i<n;i++){a+=((Math.random()*2-1)-a)*.09;b+=(a-b)*.2;d[i]=b*5}for(let i=0;i<4000;i++){const k=i/4000;d[n-4000+i]=d[n-4000+i]*(1-k)+d[i]*k}
+  const ws=ac.createBufferSource();ws.buffer=wb;ws.loop=true;ws.loopStart=4000/sr;ws.loopEnd=3;aw=ac.createBiquadFilter();aw.type='lowpass';aw.frequency.value=200;aw.Q.value=.6;ag2=ac.createGain();ag2.gain.value=0;ws.connect(aw).connect(ag2).connect(ac.destination);ws.start()} // rushing air: low and soft, opening up with airspeed
  [stw,sg]=osc('sawtooth',60,filt('lowpass',700,.8)); // electric starter whir
  rotor=ac.createBufferSource();rotor.buffer=b;rotor.loop=true;rg=ac.createGain();rg.gain.value=0;rotor.connect(rg).connect(filt('lowpass',2600,.5));rotor.start()}catch{ac=null}}
 function mix(){if(!ac)return;const t=ac.currentTime,S=(p,v,k=.04)=>p.setTargetAtTime(v,t,k),live=sound&&(mode=='fly'||mode=='down'||mode=='grass'),r=h.r,tb=HK=='tur';
@@ -357,6 +360,7 @@ function mix(){if(!ac)return;const t=ac.currentTime,S=(p,v,k=.04)=>p.setTargetAt
  {const v=live?cl(r*1.3,0,1)*(.5+h.col*.35+Math.max(0,h.cyc)*.25+(h.s||0)*.3):0;S(rg.gain,tb?0:v);S(rg2.gain,tb?v*.95:0)}
  S(whine.frequency,60+380*r**2.2);S(wg.gain,live?.016*r*r:0);
  if(tb)S(eg.gain,0,.02);else if(live&&h.crank>0){S(eng.frequency,h.starts?50+7*Math.sin(clock*13):46+14*h.crank,.02);if(h.starts&&h.crank>1&&Math.random()<.012)sfx(95,.14,'sawtooth',48);S(eg.gain,clock%.16<.09?.13:.02,.008)}else{const miss=h.pow?1:Math.random()<.5?.15:1.3;S(eng.frequency,20+68*h.eng/1.04,.02);S(eg.gain,live&&h.eng>.12?.1*Math.min(1,h.eng)*miss:0,.015)}
+ {const q=cl((Math.abs(h.vx)*P.kt-30)/62,0,1.05);S(aw.frequency,150+950*q*q,.15);S(ag2.gain,live&&mode=='fly'?.34*q*q*(1+.18*Math.sin(clock*2.3)+.1*Math.sin(clock*5.1)):0,.12)}
  const os=h.r>P.osr;S(horn.frequency,os?1180:620,.01);S(hg.gain,sound&&mode=='fly'&&(h.horn||os&&clock%.2<.11)?.03:0,.01)}
 function whoomp(){if(!ac||!sound||!NB)return;const t=ac.currentTime,src=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=NB;lp.type='lowpass';lp.frequency.setValueAtTime(120,t);lp.frequency.linearRampToValueAtTime(420,t+.25);lp.frequency.exponentialRampToValueAtTime(150,t+1.1);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.55,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+1.2);src.connect(lp).connect(g).connect(ac.destination);src.start(t);src.stop(t+1.25)} // light-off
 function tick(){if(!ac||!sound)return;const t=ac.currentTime,sr=ac.sampleRate,n=Math.floor(sr*.014),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0); // igniter: a sharp electric snap, a crackle of noise that dies in a few milliseconds
@@ -368,8 +372,9 @@ function sfx(f,t=.18,type='triangle',to=f){if(!ac||!sound)return;const o=ac.crea
 function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('ins').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
 function begin(){clearTimeout(cardT);an1=1;ammo=6;banked=0;reloadAt=total+RELOAD;rk=[];lastShot=-9;$('am').textContent=ammo;$('fr').disabled=false;useHeli(HK);L=daily?makeLevel(5,daily.seed,daily.mis):makeLevel(lvl,(Math.random()*1e9)|0);if(!daily&&lvl>0&&fails>=2)L.o=L.o.filter(o=>o.h!=null||Math.random()>.3); // third try: quietly a little clearer
   h=newHeli(L);bits=[];inp={col:.55,cyc:0};stick=0;lastSf=h.f<0?-1:1;ptr.clear();tiltZero=null;aim=null;got=0;ax=.5-.22*h.f;mode='fly';$('card').hidden=true;les=null;document.activeElement?.blur();hud()}
+const tight=()=>W<700||Hv<460&&W<1000; // phones: a short status line, so the map keeps its place at the top
 function hud(){hud0();placeMap()}
-function hud0(){$('score').textContent=total;const rn=(L.g||[]).filter(q=>q.k=='ring').length;$('info').textContent=mode=='title'?'':nm(lvl)+(L.mis&&L.mis!='field'?' '+MIS[L.mis].short:'')+(lvl>0&&fails?` (try ${fails+1}/3)`:'')+(rn&&mode!='title'?`, rings ${got}/${rn}${banked?`, ${banked} reload${banked>1?'s':''} ready`:', reload in '+Math.max(0,reloadAt-total)}`:'')+(L.wind?`, wind ${Math.round(Math.abs(L.wind)*P.kt)} kt from the ${L.wind>0?'right':'left'}`:'')}
+function hud0(){$('score').textContent=total;const rn=(L.g||[]).filter(q=>q.k=='ring').length;$('info').textContent=mode=='title'?'':nm(lvl)+(L.mis&&L.mis!='field'?' '+MIS[L.mis].short:'')+(lvl>0&&fails?` (try ${fails+1}/3)`:'')+(rn&&mode!='title'?`, rings ${got}/${rn}${tight()?'':banked?`, ${banked} reload${banked>1?'s':''} ready`:', reload in '+Math.max(0,reloadAt-total)}`:'')+(L.wind?tight()?`, wind ${L.wind>0?'←':'→'} ${Math.round(Math.abs(L.wind)*P.kt)} kt`:`, wind ${Math.round(Math.abs(L.wind)*P.kt)} kt from the ${L.wind>0?'right':'left'}`:'')}
 // Levels: 0 is the tutorial, 1 a straight-in auto, 2 brings in the 180, and it gets harder from there
 let tutDone=false;try{tutDone=localStorage.getItem('auto-tut')=='1'}catch{}
 const nm=n=>daily?'Daily '+daily.date.slice(5):n<1?'Tutorial':'Level '+n,doneTut=()=>{tutDone=true;try{localStorage.setItem('auto-tut','1')}catch{}};
@@ -401,7 +406,7 @@ const skipLevel=()=>{audio();lvl++;fails=0;begin()}; // no points for a skipped 
 $('alt').onclick=()=>{if(clock-endT<.35)return;if(daily){mode=='pause'?showTitle():share();return}if(mode=='title'&&resume){audio();resume=null;lvl=1;total=0;landed=0;fails=0;begin();return}if(mode=='title'){if(tutDone){audio();lvl=0;total=0;landed=0;fails=0;begin()}else skip()}else if(lvl<1)skip();else skipLevel()};
 $('sk').onclick=()=>lvl<1?skip():skipLevel();$('dly').onclick=()=>{if(clock-endT<.35)return;startDaily()};$('home').onclick=()=>{if(!daily&&lvl>0&&mode!='title'){const out=mode!='down'&&mode!='pause'&&fails>=3;resume=out?null:{lvl:mode=='down'?lvl+1:lvl,total,fails:mode=='down'?0:fails}}showTitle()};
 // Lessons: shown in a box under the map. A step with ok waits for Got it, a step with go waits for that control; both hold the sim still meanwhile.
-const near=()=>{const to=(L.padC-h.x)*h.dir;return to>-len2()&&to<620},sign=()=>(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<190&&(q.x-h.x)*h.dir>-120&&Math.abs(q.y-h.y)<230);
+const near=()=>{const to=(L.padC-h.x)*h.dir;return to>-len2()&&to<620},sign=()=>(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<290&&(q.x-h.x)*h.dir>-200&&Math.abs(q.y-h.y)<300);
 const kt=()=>Math.abs(h.vx)*P.kt,entry=()=>inp.col<.12&&inp.cyc>.25,keyAft=()=>kb?'A':'left on the right side';
 const LES={0:[
   {when:()=>h.t>.4,ok:1,m:()=>`Engine running at ${L.a0.toLocaleString()} feet. Collective: ${kb?'W and S':'drag up and down on the left'}. Cyclic: ${kb?'A and D':'drag sideways on the right'}; it stays where you leave it, and ${kb?'C':'a double-tap on the right'} centers it. The engine is about to quit.`},
@@ -439,7 +444,7 @@ function reloadCheck(){while(total>=reloadAt){banked++;reloadAt+=RELOAD;hud()}if
   if(was<6){bits.push({x:h.x,y:h.y+50,vx:0,vy:22,a:0,l:1.6,txt:'Reloaded'});sfx(700,.06,'square',500);setTimeout(()=>sfx(420,.07,'square',300),90);setTimeout(()=>sfx(900,.05,'square',800),220);h.reload=h.t}}
 function fire(){if(mode!='fly'||ammo<1||clock-lastShot<.25||Math.abs(h.f)<.5)return;lastShot=clock;ammo--;$('am').textContent=ammo;if(!ammo)hud();$('fr').disabled=!ammo;
   const sd=h.f<0?-1:1,a=(h.pitch||0)*Math.PI/180;if(h.vx>0)h.vx=Math.max(0,h.vx-2/P.kt);h.vset=h.vx-(h.gw||0); // arm and pistol out the window: a little drag each shot
-  rk.push({x:h.x+sd*26*Math.cos(a),y:h.y+10+26*Math.sin(a),vx:h.vx*h.f+sd*950*Math.cos(a),vy:h.vy+950*Math.sin(a),l:.9});crunch(.07,.9);sfx(1900,.05,'square',260);sfx(140,.08,'triangle',60)}
+  rk.push({x:h.x+sd*26*Math.cos(a),y:h.y+10+26*Math.sin(a),vx:h.vx*h.f*(h.k||1)+sd*1150*Math.cos(a),vy:h.vy*(h.k||1)+1150*Math.sin(a),l:.9});crunch(.07,.9);sfx(1900,.05,'square',260);sfx(140,.08,'triangle',60)}
 function pop(o){L.o=L.o.filter(q=>q!=o);total+=10;hud();crunch(.18,.7);sfx(900,.08,'square',200);const R=Math.random,C=o.hue<.5?['#f2b632','#d2452f']:['#f6f1e4','#2b6cb0'];
   for(let i=0;i<16;i++){const t=R()*6.28,v=50+R()*120;bits.push({b:1,col:C[i%2],w:4+R()*7,x:o.x+Math.cos(t)*o.r*.6,y:o.y+Math.sin(t)*o.r*.6,vx:Math.cos(t)*v,vy:Math.sin(t)*v,a:R()*6,l:1.8,air:1})}
   bits.push({gear:'scrap',col:'#7a5230',x:o.x,y:o.y-o.r-14,vx:0,vy:-20,a:0,sp:2,l:2.4,air:1},{x:o.x,y:o.y+8,vx:0,vy:26,a:0,l:1.2,txt:'+10'})}
@@ -460,6 +465,23 @@ function wind(K){const q=Math.max(h.turbQ||0,(h.cq||0)*.6);if(q<.02||mode=='titl
   c.lineCap='round';for(let i=0;i<n;i++){const a=hs(i,4),b=hs(i,5),w=W+300,x=((a*w+sd*clock*sp*(0.7+b*.6))%w+w)%w-150,y=b*H+Math.sin(clock*3+i)*14*q,l=(50+110*a)*(0.7+q);
     for(const[k,lw,dy]of[[dk?'10,14,24':'55,75,95',2.6+2*b,1.5],[dk?'210,222,240':'255,255,255',1.4+1.8*b,0]]){c.strokeStyle=`rgba(${k},${(.3+.55*q)*(0.55+b*.45)*(dy?.45:1)})`;c.lineWidth=lw;c.beginPath();c.moveTo(x,y+dy);c.quadraticCurveTo(x-sd*l*.5,y+dy-6*Math.sin(clock*5+i),x-sd*l,y+dy+3*q);c.stroke()}}
   c.strokeStyle=`rgba(${dk?'160,180,210':'110,135,160'},${.45*q})`;c.lineWidth=1.3;c.beginPath();for(let i=0;i<n*1.5;i++){const a=hs(i,6),b=hs(i,7),v=.75+.5*hs(i,8),x=((a*W+sd*clock*sp*.8*v)%W+W)%W,y=((b*H+clock*520*v)%H),l=8+8*hs(i,9);c.moveTo(x,y);c.lineTo(x-(sd*14*q+3)*l/12,y+l)}c.stroke()}
+// ---------- sense of speed: things close to the camera, air streaking past, vapor off the blade tips ----------
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,shakeKt=()=>Math.min(P.glideKt+10,88);
+function rush(K){if(mode=='title')return;const sd=h.f<0?-1:1,dk=K.n==1;
+  if(gy<H+90*S&&!(mode=='crash'&&h.blown)){ // brush, posts and foam right in front of the camera, always below the ground line so the pad stays clear
+    const par=1.85,o=h.x*par*S,cell=92*S,i0=Math.floor((o-W)/cell),i1=Math.floor((o+W)/cell)+1,hx=X(h.x);
+    for(let i=i0;i<=i1;i++){const a=hs(i,90),x=hx+(i+a)*cell-o,b=H+6,top=gy+(26+34*hs(i,91))*S;if(x<-90*S||x>W+90*S||top>H)continue;
+      if(L.water){c.strokeStyle=dk?'#4f86a855':'#ffffff66';c.lineWidth=2.4*S;c.beginPath();c.moveTo(x,top);c.lineTo(x+(40+60*a)*S,top);c.stroke();continue}
+      c.fillStyle=dk?'#071412':K.gray?'#33482f':K.n?'#241d2a':'#26502a';const w=(24+26*hs(i,92))*S;
+      if(hs(i,93)<.24){c.fillRect(x,top-6*S,4*S,b-top+6*S);c.fillRect(x-60*S,top+2*S,64*S,1.6*S)}
+      else{c.beginPath();c.moveTo(x-w,b);c.quadraticCurveTo(x-w*1.05,top+14*S,x-w*.5,top+8*S);c.quadraticCurveTo(x-w*.3,top-4*S,x,top);c.quadraticCurveTo(x+w*.4,top-3*S,x+w*.55,top+10*S);c.quadraticCurveTo(x+w*1.05,top+16*S,x+w,b);c.fill()}}}
+  if(calm||mode!='fly')return;
+  const v=h.vx*P.kt,q=cl((v-48)/45,0,1)*Math.abs(h.f);if(q<.03)return; // air streaks: more, longer and faster with airspeed
+  const n=Math.round(5+13*q),px=h.vx*(h.k||1)*S,sl=.3*h.vy/Math.max(30,h.vx);c.lineCap='round';airX+=(px*2.1)*Math.min(.05,clock-airT)*sd;airT=clock;
+  for(let i=0;i<n;i++){const a=hs(i,40),b=hs(i,41),z=.6+.8*hs(i,42),w=W+400,x=(((a*w*3-airX*z)%w)+w)%w-200,y=b*Hv,l=(60+260*q)*z,fy=Math.abs(y-Y(h.y+12))<26*S?.4:1;c.strokeStyle=dk?`rgba(200,218,245,${(.1+.24*q)*z*fy})`:`rgba(255,255,255,${(.16+.4*q)*z*fy})`;c.lineWidth=.7+.9*z*q;c.beginPath();c.moveTo(x,y);c.lineTo(x+sd*l,y-sl*l);c.stroke()}}
+let airX=0,airT=0;
+function tipTrails(K){if(calm||mode!='fly'||h.f==null||Math.abs(h.f)<.55)return;const v=h.vx*P.kt,q=cl((v-62)/28,0,1);if(q<.04)return;const z=S*HELI[HK].sc,sd=h.f<0?-1:1,l=(40+110*q)*S,sl=h.vy/Math.max(30,h.vx),a=-(h.pitch||0)*Math.PI/180*h.f;c.lineCap='round';
+  for(const [hx,hy,,R] of CHR[HK])for(const k of[0,1]){const ex=hx*Math.abs(h.f)*sd-sd*R*.98,ey=hy-2+k*2.6,x=X(h.x)+(ex*Math.cos(a)-ey*Math.sin(a))*z,y=Y(h.y+12)+(ex*Math.sin(a)+ey*Math.cos(a))*z,g=c.createLinearGradient(x,y,x-sd*l,y);g.addColorStop(0,`rgba(255,255,255,${.6*q})`);g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=(1.6-k*.5)*S;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-sd*l*.5,y+sl*l*.5+Math.sin(clock*17+k*2+hx)*2.5*S,x-sd*l,y+sl*l+Math.sin(clock*13+k+hx)*5*S);c.stroke()}}
 function drawRockets(){c.lineCap='round';for(const q of rk){const x=X(q.x),y=Y(q.y),m=Math.hypot(q.vx,q.vy)||1;c.strokeStyle='#ffe27acc';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-q.vx/m*22*S,y+q.vy/m*22*S);c.stroke();circ(x,y,1.8,'#fff6c2')}}
 // Fire and 180 act on press, not on click: phones drop the click when another finger is already down (on the collective).
 const press=(el,f)=>{let t=0;el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();t=performance.now();f()});el.addEventListener('click',()=>{if(performance.now()-t>600)f()})};
@@ -546,7 +568,7 @@ function tip(){
   if(h.t-(h.reload??-9)<1.5)return'Pistol reloaded: 6 rounds';
   if(h.crank>.05&&h.starts&&h.r>=.86&&h.r<=P.osr)return h.crank<2.5?'Cranking...':'It won\'t catch. Fly the auto';
   if(h.crank>.05&&!h.starts)return'Cranking: '+Math.max(0,P.crank-h.crank).toFixed(1);
-  if(h.pow&&Math.min(L.storm.R-h.x,h.x-L.storm.L)>560)return h.col>.55?'Climbing. It will quit again soon':h.col<.2?'Descending. It will quit again soon':'Engine is back! Collective up to climb, down to drop';
+  if(h.pow&&Math.min(L.storm.R-h.x,h.x-L.storm.L)>900)return h.col>.55?'Climbing. It will quit again soon':h.col<.2?'Descending. It will quit again soon':'Engine is back! Collective up to climb, down to drop';
   const ft=h.pow?99:h.t-h.powEnd;if(ft<2.2&&(h.col>.25||h.cyc<.1))return'Engine failure! Collective down, aft cyclic';
   if(h.t-(h.zap??-9)<2)return (h.zaps||0)>1?'':'Lightning strike! One more and you\'re done';
   if(h.t-(h.czap??-9)<1.5)return'Cloud lightning! RPM hit, collective down';
@@ -558,9 +580,9 @@ function tip(){
   if(h.r>P.osr)return'Overspeed! Raise the collective: '+Math.max(0,2.5-h.os).toFixed(1);
   const st=h.f>0?(h.y>L.storm.floor?L.storm.R-h.x:1e9):h.x-L.storm.L;
   if(h.turn)return h.back?'Turn cancelled':h.r>1.06?'RPM rises in the turn. Add collective':'Turning';
-  const ts=(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<190&&(q.x-h.x)*h.dir>-120&&Math.abs(q.y-h.y)<230);
+  const ts=(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<290&&(q.x-h.x)*h.dir>-200&&Math.abs(q.y-h.y)<300);
   if(ts)return kb?'Turn 180 now: space bar':'Turn 180 now';
-  if(st<520)return kb?'Storm ahead! Space bar to turn':'Storm ahead! Tap 180';
+  if(st<820)return kb?'Storm ahead! Space bar to turn':'Storm ahead! Tap 180';
   if(!h.starts&&ft>7&&ft<10&&h.y>600)return kb?'Hold Shift to restart the engine':'Hold Start for an air restart';
   const g=Math.abs(h.vx*h.f-L.wind),to=(L.padC-h.x)*h.dir;
   const hp=h.y-deckY(L,h.t),up=L.padH>0,edge=to-len2(),dk=L.mis=='hospital'?'roof':'deck';
@@ -573,18 +595,18 @@ function tip(){
   if(h.vx*P.kt<32&&h.y>120)return'Too slow! Forward cyclic for airspeed';
   if(h.y<420&&to<-200)return'Pad is behind you. Turn 180';
   if(ft<6)return ft<4.5?'Rings are 25, stars are 100':(kb?'F fires the pistol: 6 rounds':'Fire: 6 pistol rounds');
-  const nx=L.ref.filter(q=>(q[0]-h.x)*h.dir>50&&q[1]<h.y+60&&h.y-q[1]<190).sort((a,b)=>Math.abs(a[0]-h.x)-Math.abs(b[0]-h.x))[0];
+  const nx=L.ref.filter(q=>(q[0]-h.x)*h.dir>75&&q[1]<h.y+60&&h.y-q[1]<280).sort((a,b)=>Math.abs(a[0]-h.x)-Math.abs(b[0]-h.x))[0];
   if(nx&&nx[1]){const sl=(h.y+10-nx[1])/Math.abs(nx[0]-h.x)*Math.abs(g)/P.cruise;if(sl<.245)return`Stretch it: 90% RPM, ${P.glideKt} knots`;if(sl>.31)return`Steepen: slow to ${P.steepKt}, lever down`}
   return'';
 }
 
 // ---------- drawing ----------
 const skies=[{a:'#5fb9c9',b:'#fde6b4',f:['#9fcfc6','#6fb0a5','#3d8577'],g:'#5c9a4b',d:'#3c7238',n:0},{a:'#2f86c9',b:'#c9ebf3',f:['#9cc9dc','#6aa3ba','#3f7c86'],g:'#78a843',d:'#4c7d30',n:0},{a:'#4a3b7c',b:'#ff9a5a',f:['#b8647a','#7d4770','#4a3159'],g:'#5a4a52',d:'#37303f',n:.4},{a:'#081226',b:'#23406b',f:['#1c3355','#142744','#0d1b31'],g:'#16302f',d:'#0c1f22',n:1},{a:'#7fa6d9',b:'#ffc7b0',f:['#c3b3cf','#9a8db5','#6a6a96'],g:'#6d9a5a',d:'#4f7a42',n:0,dawn:1},{a:'#8a96a3',b:'#c9cfd3',f:['#a7b0b8','#86919b','#65717c'],g:'#5f8051',d:'#466340',n:0,gray:1}];
-const X=x=>(x-h.x)*S+W*(mode=='title'?.5:ax);let gy=0;const Y=y=>gy-y*S;
+const X=x=>(x-h.x)*S+W*(mode=='title'?.5:ax);let gy=0,fast=0,dip=0;const Y=y=>gy-y*S;
 const circ=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 function ridge(par,base,amp,f,w){c.fillStyle=f;c.beginPath();c.moveTo(0,H);const o=h.x*par*S;for(let x=0;x<=W+12;x+=12){const u=(x+o)/w;c.lineTo(x,base-amp*(.55+.3*Math.sin(u)+.2*Math.sin(u*2.3+1)+.08*Math.sin(u*5.1)))}c.lineTo(W,H);c.fill()}
 function draw(){
-  const bt=clock-boomT,sh=mode=='crash'&&bt<.9?11*(1-bt/.9):mode=='fly'?Math.max(h.os>.2?h.os*1.3:0,h.t-Math.max(h.bird??-9,h.jump??-9)<.35?6:0,clock-zapAt<.4?9:0,(h.turbQ||0)*4,(h.cq||0)*3,h.t-(h.czap??-9)<.3?5:0):0;c.save();if(sh)c.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);scene();c.restore();
+  const bt=clock-boomT,sh=mode=='crash'&&bt<.9?11*(1-bt/.9):mode=='fly'?Math.max(calm?0:1.7*cl((h.vx*P.kt-shakeKt())/9,0,1),h.os>.2?h.os*1.3:0,h.t-Math.max(h.bird??-9,h.jump??-9)<.35?6:0,clock-zapAt<.4?9:0,(h.turbQ||0)*4,(h.cq||0)*3,h.t-(h.czap??-9)<.3?5:0):0;c.save();if(sh)c.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);scene();c.restore();
   const zt=clock-zapAt;if(zt<.5&&mode!='title'){const a=1-zt/.5;if(zt<.12){c.fillStyle=`rgba(235,240,255,${.75*(1-zt/.12)})`;c.fillRect(0,0,W,H)}
     const hx=X(h.x),hy=Y(h.y+16),sx0=zapSrc?X(zapSrc.x):hx+(h.x<0?-1:1)*W*.25,y0=zapSrc?Y(zapSrc.y):-10;let x=sx0,y=y0;c.strokeStyle=`rgba(255,250,210,${a})`;c.shadowColor='#bcd4ff';c.shadowBlur=14;c.lineWidth=4*a+1;c.beginPath();c.moveTo(x,y);
     for(let i=1;i<=9;i++){const t=i/9;x=sx0+(hx-sx0)*t+(i<9?Math.sin(i*7.3+zapAt*13)*(zapSrc?9:22):0);y=y0+(hy-y0)*t;c.lineTo(x,y)}c.stroke();c.shadowBlur=0}
@@ -593,13 +615,14 @@ function draw(){
 }
 function scene(){
   {let hp=h.agl??h.y;if(L.padH&&Math.abs(h.x-L.padC)<700)hp=Math.min(hp,h.y-deckY(L,h.t));
-   const live=mode=='fly'||mode=='down'||mode=='grass'||mode=='crash'||mode=='pause',tz=live?1+(Hv<460?.28:.4)*cl(1-(hp-25)/150,0,1):1;zm+=(tz-zm)*(mode=='title'?1:.05);S=S0*zm}
-  if(mode!='pause'&&mode!='title')ax+=((W<700?.5-.15*h.f:.5-.2*h.f)-ax)*.05;const K=skies[[0,4,1,2,5,3][Math.max(0,lvl-1)%6]],cam=Math.max(h.y,(Hv*(W<=560?.4:Hv<460?.46:.55)-46)/S);gy=Hv*(mode=='title'?.2:W<=560?.6:Hv<460?.54:.45)+cam*S;
+   const live=mode=='fly'||mode=='down'||mode=='grass'||mode=='crash'||mode=='pause',v=live&&mode!='crash'?h.vx*P.kt:65,lo=cl(1-(hp-25)/150,0,1),tz=live?1+(Hv<460?.28:.4)*lo+(1-lo)*cl((62-v)*.0052,-.15,.09)+.13*lo*cl(h.cyc,0,1)*(mode=='fly'?1:0):1;fast=cl((v-40)/50,0,1)*(live?1-lo:0);/* wider when fast, tighter when slow, and a push in for the flare */
+   dip+=((live?cl((-h.vy*(h.k||1)-34)*.9,-22,46)*(1-lo):0)-dip)*.04;zm+=(tz-zm)*(mode=='title'?1:.05);S=S0*zm}
+  if(mode!='pause'&&mode!='title')ax+=(.5-((W<700?.13:.16)+(W<700?.07:.08)*fast)*h.f-ax)*.045;const K=skies[[0,4,1,2,5,3][Math.max(0,lvl-1)%6]],cam=Math.max(h.y,(Hv*(W<=560?.4:Hv<460?.46:.55)-46)/S);gy=Hv*(mode=='title'?.2:W<=560?.6:Hv<460?.54:.45)+cam*S-dip*(W<=560?1.3:Hv<460?.25:1);
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,K.a);g.addColorStop(1,K.b);c.fillStyle=g;c.fillRect(-30,-30,W+60,H+60);
   if(K.n==1)for(let i=0;i<70;i++){const b=hs(i,3);circ(hs(i,1)*W,hs(i,2)*H*.7,b<.15?1.6:b<.45?1.1:.7,b<.15?`rgba(223,233,255,${.75+.25*Math.sin(clock*2+i)})`:'#dfe9ffcc')}
   circ(W*.78,H*.3,K.n==1?22:34,K.n==1?'#f2ecd2':K.n?'#ffd98a':'#fff6d8');
-  c.fillStyle=K.n==1?'#2a456e':K.n?'#e7a08c':'#eef6ee';for(let i=0;i<5;i++){const x=((i*260-h.x*.18*S)%1300+1300)%1300-160,y=H*(.14+.09*(i*2%5));for(const[a,b,p,q]of[[0,0,46,11],[18,-9,24,13],[-14,-6,18,10]]){c.beginPath();c.ellipse(x+a,y+b,p,q,0,0,7);c.fill()}}
-  const up=cl(h.y/(L.a0||P.A0),0,1);ridge(.08,H*(.97+.12*up),H*.34,K.f[0],150);ridge(.18,H*(1+.24*up),H*.24,K.f[1],110);ridge(.36,H*(1.02+.42*up),H*.15,K.f[2],80);
+  c.fillStyle=K.n==1?'#2a456e':K.n?'#e7a08c':'#eef6ee';for(let i=0;i<5;i++){const x=((i*260-h.x*.1*S)%1300+1300)%1300-160,y=H*(.14+.09*(i*2%5));for(const[a,b,p,q]of[[0,0,46,11],[18,-9,24,13],[-14,-6,18,10]]){c.beginPath();c.ellipse(x+a,y+b,p,q,0,0,7);c.fill()}}
+  const up=cl(h.y/(L.a0||P.A0),0,1);ridge(.045,H*(.97+.12*up),H*.34,K.f[0],150);ridge(.11,H*(1+.24*up),H*.24,K.f[1],110);ridge(.24,H*(1.02+.42*up),H*.15,K.f[2],80);
   if(!L.water&&gy<H+60){c.fillStyle=K.n==1?'#0f2024':K.gray?'#55704a':K.dawn?'#5d7f50':K.d;const sp=34*S,o=((h.x*.62*S)%sp+sp)%sp;c.beginPath();c.moveTo(-sp,gy+2);for(let x=-sp-o,i=0;x<W+sp;x+=sp,i++){const k=Math.floor((h.x*.62*S+x+o)/sp),t=(28+22*hs(k,31))*S*.8;c.lineTo(x,gy+2);c.lineTo(x+sp*.5,gy-t);c.lineTo(x+sp,gy+2)}c.lineTo(W+sp,gy+2);c.fill()} // distant tree line, slower than the ground
   storms(K);
   // ground or sea, then whatever the pad sits on
@@ -645,7 +668,7 @@ function scene(){
     else{c.strokeStyle=K.n==1?'#dfe9ff':'#22303a';c.lineWidth=2.6;[[0,0],[12,8],[13,-8],[-11,5],[-9,-9]].forEach(([a,b],i)=>{const px=x+a*S,py=Y(o.y+b),w=Math.sin(clock*11+i)*5*S;c.beginPath();c.moveTo(px-8*S,py-w);c.quadraticCurveTo(px-3*S,py-4*S,px,py);c.quadraticCurveTo(px+3*S,py-4*S,px+8*S,py-w);c.stroke()})}
   }
   {const fl=gnd(L,h.x,h.t),a=h.y-fl;if(a<150&&Y(fl)<H+40){c.fillStyle='#0003';c.beginPath();c.ellipse(X(h.x),Y(fl)+4,(34-a*.12)*S,4,0,0,7);c.fill()}}
-  goals(0);heli(K);drawRockets();goals(1);wind(K);edge();
+  goals(0);tipTrails(K);heli(K);drawRockets();goals(1);rush(K);wind(K);edge();
   for(const b of [...bits].sort((a,b)=>(b.smoke|0)-(a.smoke|0))){b.L??=b.l;if(b.spark){circ(X(b.x),Y(b.y),(1.2+3*b.l)*S,'#ffe27a');continue}if(b.ring){const k=1-b.l/.7;c.strokeStyle=`rgba(232,220,196,${.8*(1-k)})`;c.lineWidth=3;c.beginPath();c.ellipse(X(b.x),Y(b.y)+2,(20+110*k)*S,(4+8*k)*S,0,0,7);c.stroke();continue}c.globalAlpha=b.smoke?cl(b.l/b.L,0,1)*.75:cl(b.l*(b.fire?2.2:1),0,1);if(b.txt){c.font='italic 800 26px "Barlow Condensed",sans-serif';c.textAlign='center';c.strokeStyle='#15171a';c.lineWidth=4;c.strokeText(b.txt,X(b.x),Y(b.y));c.fillStyle=b.bad?'#ff6a55':'#ffd75e';c.fillText(b.txt,X(b.x),Y(b.y))}else if(b.fire||b.smoke){const u=b.L?b.l/b.L:1;circ(X(b.x),Y(b.y),b.r*S*(b.smoke?2.1-1.2*u:1.5-.7*u),b.smoke?(u>.75?'#5a4a40':'#3a3c40'):u>.72?'#fff3b0':u>.42?'#ffb02e':'#e5501e');if(b.smoke)c.globalAlpha=1}else if(b.rotor){c.save();c.translate(X(b.x),Y(b.y));c.rotate(.5*b.tl*Math.sin(b.a*.35));c.scale(S,S);const R=b.R,ry=R*.2;c.fillStyle='#ffffff3d';c.beginPath();c.ellipse(0,0,R,ry,0,0,7);c.fill();c.strokeStyle='#2a2d31';c.lineWidth=2.6;c.lineCap='round';for(let k=0;k<b.nb;k++){const q=b.dir*b.a*2.2+k*2*Math.PI/b.nb;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(q)*R,Math.sin(q)*ry);c.stroke()}c.fillStyle='#4a5059';c.fillRect(-2,-1,4,7);c.restore()}else if(b.gear){c.save();c.translate(X(b.x),Y(b.y));c.rotate(b.a);c.scale(S*1.25,S*1.25);GEAR[b.gear](b.col);c.restore()}else if(b.feather){c.save();c.translate(X(b.x),Y(b.y));c.rotate(b.a);c.scale(S,S);c.fillStyle=b.col;c.beginPath();c.moveTo(-b.w,0);c.quadraticCurveTo(0,-b.w*.62,b.w,0);c.quadraticCurveTo(0,b.w*.42,-b.w,0);c.fill();c.strokeStyle='#15171a88';c.lineWidth=.6;c.beginPath();c.moveTo(-b.w*1.35,0);c.lineTo(b.w*.8,0);c.stroke();c.restore()}else if(b.dot)circ(X(b.x),Y(b.y),b.r*S,b.col);else if(b.b){c.save();c.translate(X(b.x),Y(b.y));c.rotate(b.a);const bw=b.w||13;c.fillStyle=b.col||(b.hot?'#ff8a2a':'#2a2d31');c.fillRect(-bw*S,-1.6*S,2*bw*S,3.2*S);c.restore()}else circ(X(b.x),Y(b.y),(b.d?7:6)*S*(1.7-b.l*.6),'#e8dcc4');c.globalAlpha=1}
   strip();
   const n=K.n>0&&mode!='title';$('top').style.color=n?'#fff':'#14252b';
@@ -655,7 +678,7 @@ function goals(front){for(const q of L.g||[]){if(q.got&&q.k!='ring')continue;con
   else if(q.k=='turn'){if(front)continue;const z=S*(1+.05*Math.sin(clock*5));c.save();c.translate(x,y);c.scale(z*q.d,z);circ(0,0,27,'#fff');circ(0,0,24,'#1f8a4c');c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='butt';c.beginPath();c.moveTo(-11,-8);c.lineTo(3,-8);c.arc(3,0,8,-Math.PI/2,Math.PI/2);c.lineTo(-4,8);c.stroke();c.fillStyle='#fff';c.beginPath();c.moveTo(-15,8);c.lineTo(-3,0);c.lineTo(-3,16);c.fill();c.restore()}
   else if(!front){const w=Math.cos(clock*3+q.x),p=new Path2D;for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=(i%2?8:18)*S;p[i?'lineTo':'moveTo'](x+Math.cos(a)*R*Math.max(.25,Math.abs(w)),y+Math.sin(a)*R)}p.closePath();circ(x,y,25*S,'#ffe27a40');c.lineJoin='round';c.strokeStyle='#9a6a08';c.lineWidth=4;c.stroke(p);c.fillStyle='#ffc93c';c.fill(p);c.strokeStyle='#fff3c4';c.lineWidth=1.2;c.stroke(p)}}c.globalAlpha=1}
 // red arrow at the screen edge for traffic you cannot see yet
-function edge(){if(mode!='fly')return;for(const o of L.o){if(!o.m)continue;const x=X(o.x),sd=x<-20?-1:x>W+20?1:0;if(!sd||sd!=h.dir||Math.abs(o.x-h.x)>1100)continue;const y=cl(Y(o.y),150,Hv-60),e=sd>0?W-8:8;if(clock%.4<.28){c.fillStyle='#e5402a';c.beginPath();c.moveTo(e,y);c.lineTo(e-sd*20,y-13);c.lineTo(e-sd*20,y+13);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}}}
+function edge(){if(mode!='fly')return;for(const o of L.o){if(!o.m)continue;const x=X(o.x),sd=x<-20?-1:x>W+20?1:0;if(!sd||sd!=h.dir||Math.abs(o.x-h.x)>1600)continue;const y=cl(Y(o.y),150,Hv-60),e=sd>0?W-8:8;if(clock%.4<.28){c.fillStyle='#e5402a';c.beginPath();c.moveTo(e,y);c.lineTo(e-sd*20,y-13);c.lineTo(e-sd*20,y+13);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}}}
 const GEAR={
   helmet:()=>{path('#ffc93c','M-5 3Q-6-5 0-5.500 6-5 5 3L3 3.500Q2 0-1 .5L-3 3.500Z');path('#15171a','M-1 .5Q2 0 3 3.500L5 3Q5.300 1 5-.5Q2-1.500-1 .5Z');path('#fff8','M-3.500-2Q-2.500-4.500 0-4.500L-1-3.500Q-2.500-3-3.500-2Z')},
   goggles:()=>{path('#15171a','M-6-1.500H6V1.500H-6Z');path('#7fd3e6','M-4-2.500H4Q5 0 3.500 2H1L0 .8-1 2H-3.500Q-5 0-4-2.500Z')},
