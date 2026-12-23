@@ -17,7 +17,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 #top{position:absolute;inset:max(10px,env(safe-area-inset-top)) 12px auto;display:flex;gap:8px;align-items:start;color:#14252b}
 #top div{flex:1}#score{font:italic 800 40px/.9 "Barlow Condensed",sans-serif;display:block}
-#top button{width:44px;height:44px;border-radius:50%;background:#15171ac7;color:#fff;font-size:15px}
+#hint{font-size:16px!important;color:#cfe6ee}#hint.w{color:var(--yel)}#hint[hidden]{display:none}#top{z-index:6;pointer-events:none}#top button{pointer-events:auto}#app.cd #pz{display:none}#top #tl,#top #snd{width:auto;min-width:44px;padding:0 9px;border-radius:22px}#top button{width:44px;height:44px;border-radius:50%;background:#15171ac7;color:#fff;font-size:15px}
 #tip{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 92px);transform:translateX(-50%);background:#15171ae6;padding:7px 16px;border-radius:8px;font-size:20px;text-align:center;width:max-content;max-width:92%}
 #tip.lo{top:auto;bottom:16px;margin:0!important}#tip:empty{display:none}@media(max-width:560px){#tip{margin-top:36px;font-size:18px;padding:5px 12px}#tip.lo{bottom:8px}}
 #card{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;padding:56px 20px 16px;text-align:center;background:#10222ab8;gap:12px;overflow:auto}
@@ -39,7 +39,7 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 <div id="stage"><canvas id="cv" aria-label="Game view"></canvas>
 <div id="top"><div><b id="score">0</b><span id="info">Level 1</span></div><button id="sk" aria-label="Skip tutorial" hidden>Skip tutorial</button><button id="tl" aria-pressed="false" hidden>Tilt</button><button id="snd" aria-label="Sound on or off">Snd</button><button id="pz" aria-label="Pause">II</button></div>
 <div id="tip" role="status"></div><div id="les" role="status" hidden><p id="lm"></p><button id="lok">Got it</button></div>
-<div id="card" class="t"><h1 id="ttl">Autorotate!</h1><p id="msg">The engine quits and it's up to you to get her down on the pad. Start with the tutorial, or skip straight to level 1.</p><p id="best"></p><button id="go">Tutorial</button><button id="alt">Skip tutorial</button><div id="hsel" role="group" aria-label="Helicopter"></div><div id="lnk"><button id="ins">Inspect helicopter</button><button id="dly">Daily challenge</button><button id="kbm">Settings</button></div><button id="home" hidden>Main menu</button></div></div>
+<div id="card" class="t"><h1 id="ttl">Autorotate!</h1><p id="msg">The engine quits and it's up to you to get her down on the pad. Start with the tutorial, or skip straight to level 1.</p><p id="best"></p><p id="hint"></p><button id="go">Tutorial</button><button id="alt">Skip tutorial</button><div id="hsel" role="group" aria-label="Helicopter"></div><div id="lnk"><button id="ins">Inspect helicopter</button><button id="dly">Daily challenge</button><button id="kbm">Settings</button></div><button id="home" hidden>Main menu</button></div></div>
 <style>
 /* Four corners, nothing in the middle.
    Top-left: rotor/engine tach and warnings. Top-right: airspeed and VSI (under the round buttons).
@@ -51,9 +51,9 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 #app{position:relative}#stage{position:absolute;inset:0}
 .cnr{position:absolute;z-index:3;pointer-events:none;display:flex;gap:6px}.cnr button{pointer-events:auto}
 .cnr svg{filter:drop-shadow(0 2px 4px #0008)}
-#tlc{left:var(--sl);top:var(--topB,62px);flex-direction:column;align-items:flex-start;width:calc(var(--g1) + 30px)}
-#tachbox svg{width:var(--g1);display:block}
-#trc{right:var(--sr);top:var(--topB,62px)}#g2{display:flex;gap:6px}#g2 svg{width:var(--g2);display:block}
+#tlc{left:var(--sl);top:var(--topB,62px);}
+#tachbox svg,#asib svg{width:var(--g1);display:block}
+#trc{right:var(--sr);top:var(--topB,62px);flex-wrap:wrap;width:calc(var(--g1)*2 + 6px)}#lp{width:100%}#g2 svg{width:var(--g2);display:block}
 #lp{display:flex;flex-wrap:wrap;gap:3px}#lp i{font-style:normal;font-size:11px;line-height:17px;padding:0 6px;border-radius:4px;background:#101113cc;color:#6f747c}#lp .a{background:#ffb61e;color:#1b1c1e}#lp .r{background:#e5402a;color:#fff}
 #blc{left:var(--sl);bottom:var(--sb);flex-direction:column;align-items:flex-start;gap:8px}
 #brc{right:var(--sr);bottom:var(--sb);flex-direction:column;align-items:flex-end;gap:8px}
@@ -96,10 +96,13 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 #top #tl[aria-pressed=true]{background:var(--yel);color:#1b1c1e}
 #info{white-space:nowrap}
 #tip,#tip.lo{top:var(--tipTop,110px)!important;bottom:auto!important;margin:0!important;max-width:min(92%,560px);font-size:17px;padding:5px 12px;z-index:2}
-@media(orientation:landscape) and (max-height:540px){#tip,#tip.lo{font-size:15px;padding:3px 10px}#tlc{flex-direction:row;width:auto}#lp{flex-direction:column;width:64px}#score{font-size:32px}#top button{width:40px;height:40px}}
+@media(orientation:landscape) and (max-height:540px){#tip,#tip.lo{font-size:15px;padding:3px 10px}#trc{flex-wrap:nowrap;width:auto}#lp{order:-1;flex-direction:column;width:64px}#score{font-size:32px}#top button{width:40px;height:40px}
+#card,#card.t{grid-template-columns:1fr 1fr;padding:max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom));gap:7px 12px}#card>*{grid-column:1/-1}#card h1{font-size:clamp(30px,11vh,46px)}#card p{font-size:15px;line-height:1.25;max-width:min(66ch,calc(100vw - 40px))}#card #hint{font-size:14px!important}#card #best:empty{display:none}
+#card #go{grid-column:1;justify-self:end;font-size:20px;min-height:44px;padding:6px 24px}#card #alt{grid-column:2;justify-self:start;font-size:17px;min-height:44px;padding:6px 18px}#card #go:has(+ #alt[hidden]){grid-column:1/-1;justify-self:center}#les{left:calc(var(--sl) + var(--g2) + 8px);right:calc(var(--sr) + var(--g1)*2 + 84px);width:auto;transform:none;font-size:15px;padding:7px 10px}#tip,#tip.lo{max-width:calc(100% - (var(--sr) + var(--g1)*2 + 84px)*2)}}
+@media(orientation:landscape) and (max-height:540px) and (max-width:760px){#tip,#tip.lo{left:calc(50% + (var(--sl) + var(--g2) - var(--sr) - var(--g1)*2 - 76px)/2);max-width:calc(100% - var(--sl) - var(--g2) - var(--sr) - var(--g1)*2 - 94px)}}
 </style>
-<div id="tlc" class="cnr"><div id="tachbox"></div><div id="lp"><i id="l0">Low RPM</i><i id="l1">Oil</i><i id="l2">Alt</i></div></div>
-<div id="trc" class="cnr"><div id="g2"></div></div>
+<div id="tlc" class="cnr"><div id="g2"></div></div>
+<div id="trc" class="cnr"><div id="tachbox"></div><div id="asib"></div><div id="lp"><i id="l0">Low RPM</i><i id="l1">Oil</i><i id="l2">Alt</i></div></div>
 <div id="blc" class="cnr"><button id="es" aria-label="Engine restart">Engine<br>Restart<span class="kb" id="kStart"></span></button>
 <div data-k="col" id="kl" role="slider" tabindex="0" aria-label="Collective" aria-valuemin="0" aria-valuemax="100"><b id="cp">55%</b><div class="trk"><i id="lv"></i></div><small>Collective<span class="kb"><br><span id="kCol"></span></span></small></div></div>
 <div id="brc" class="cnr"><div class="btns"><button id="fr" aria-label="Fire pistol">Fire<b id="am">6</b><span class="kb" id="kFire"></span></button><button id="tn" aria-label="Turn 180 degrees">180<span class="kb" id="kTurn"></span></button></div>
@@ -112,7 +115,8 @@ const P={hardFpm:1200,maxKt:42, // touchdown limits: descent rate and ground spe
   cushion:1.35,      // collective works better in the last 30 ft (ground effect)
   gust:1.5, // ft/s, typical size of the everyday gusts on airspeed
   lsRate:1.6,slowPull:.45, // how fast the extra low-airspeed sink builds (per second)
-  cruise:85,sink:22,A0:2800,kt:.765,ws:1.7, // ws: up high the world goes by this much faster than the knots alone would make it, across and down alike, so glide angles hold
+  cruise:85,sink:22,A0:3550,kt:.765,gs:1.291,ws:1.35, // gs: ground covered matches the airspeed (65 kt is 110 feet a second)
+  // ws: up high the world goes by this much faster than the knots alone would make it, across and down alike, so glide angles hold
   lift:33,          // how hard full collective fights the sink
   crank:2.5,run:4.5,     // air restart: seconds to hold the starter, seconds of power; it only catches once a run
   zapRpm:.13,cloudRpm:.08,turbZone:540,zapZone:340, // storm: RPM lost to a strike, feet from the wall where bumps and lightning start
@@ -124,34 +128,36 @@ const P={hardFpm:1200,maxKt:42, // touchdown limits: descent rate and ground spe
   rate:.42,         // how quickly RPM follows
   pull:.85,         // extra RPM bleed above 45% collective (low inertia blades)
   flareRpm:.2,flareLift:22,flareDrag:.45,hx:1.2,
-  sm:1250,vm:60,kq:.9,s0:3400, // descent polar: least sink (fpm) at vm knots, growth above and below; best glide falls near 70 kt
-  osr:1.1,glideKt:70,bandLo:60,bandHi:70,steepKt:50}; // osr: rotor red line; the rest is what the cues tell you // hx: hull length for collisions (bigger helicopters are longer)
+  sm:1450,vm:53,kq:449,kv:22,kp:1.4,s0:3100,so:315,path:.28, // path: feet down per foot forward in a normal glide (65 kt, 97 to 100%); every route is built around it
+  // descent polar at 90% rotor RPM, from the Robinson books: least sink (fpm) at vm knots, and kq more at kv knots above that, which is best glide (R22 75 kt 4:1, R44 90 kt 4.7:1). so lines the flight model up with it
+  osr:1.1,glideKt:75,bandLo:60,bandHi:70,steepKt:45}; // osr: rotor red line; the rest is what the cues tell you // hx: hull length for collisions (bigger helicopters are longer)
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pace=(L,y)=>1+(P.ws-1)*cl((y-(L.padH||0)-60)/200,0,1); // full speed above 260 ft over the pad, easing to 1 by 60 ft so the flare and touchdown keep their timing
 function rng(s){return()=>{s=s*1664525+1013904223>>>0;return s/4294967296}}
 // Course: the pad sits at x=0 in the middle. The route crosses back and forth between two storms, 180 at each end,
 // and is built around a flyable reference path of stretched and steep runs. A few wide blimps and storm clouds cover the rest, so no column of air is a free ride down.
 function makeLevel(n,seed,mis){
-  mis=mis||misFor(n);const M=MIS[mis],padH=M.padH||0,tgt=92+padH+(mis=='confined'?55:0),plen=n<1?560:M.len||Math.max(290,420-n*18);
+  mis=mis||misFor(n);const M=MIS[mis],N=P.path,padH=M.padH||0,tgt=92+padH+(mis=='confined'?55:0),plen=n<1?560:M.len||Math.max(290,420-n*18);
   // 0 is the tutorial and 1 a straight-in auto, both empty skies; 2 adds one 180; from 3 on, two 180s, wind, storm clouds and traffic
-  const R=rng(seed),easy=n<=1,turns=easy?0:n==2?1:2,last=turns%2?-1:1,A=n<1?2000:n==1?1700:n==2?2250:P.A0,flip=n>1&&R()<.5?-1:1,wind=n<3?0:last*Math.round(R()*Math.min(16,4+n*2)); // wind is against you on final
-  const gap=Math.max(118,146-n*3.5),dx=Math.max(350,425-n*10),hard=Math.min(1.2,.6+n*.1),W=dir=>P.cruise/(P.cruise-wind*dir);
+  const R=rng(seed),easy=n<=1,turns=easy?0:n==2?1:2,last=turns%2?-1:1,A=n<1?2400:n==1?2000:n==2?2700:P.A0,flip=n>1&&R()<.5?-1:1,wind=n<3?0:last*Math.round(R()*Math.min(16,4+n*2)); // wind is against you on final
+  const gap=Math.max(116,150-n*4),dx=Math.max(350,440-n*10),hard=Math.min(1.2,.6+n*.1),W=dir=>P.cruise/(P.cruise-wind*dir);
   let o,ref,B,x0;
   // airborne obstacle: side 1 sits above the gap edge y, -1 below it
   const air=(x,y,side,leg)=>{const k=R(),cs=n<3?0:Math.min(.3,.08+(n-3)*.055),q=k<.4||n<3&&k<.6?{t:'balloon',r:30}:k<1-cs?{t:'blimp',r:19,rx:60}:{t:'cloud',r:23,rx:72};o.push({...q,x,y:y+side*(q.r+(q.rx||0)*.2+(side<0&&q.t=='balloon'?4:0)),hue:R(),leg})};
   const skip=n<1?1:easy?.8:Math.max(.1,.42-n*.06);
   for(let tries=0;tries<400;tries++){
-    o=[];B=1660+R()*280;x0=turns==2?-B+350:turns==1?-B-1250-R()*2200:-270-(A-92)/(n<1?.25+R()*.02:.25+R()*.05)-(n<1?1000:0);let x=x0,y=A,steep=R()<.5,run=0,legs=2+(R()<.5);ref=[[x,y,0]];
-    const s=()=>steep?.325+hard*.05:.225-hard*.015;
+    o=[];B=turns==2?((A-tgt-300)/(N*1.05)+750)/5*(.96+R()*.08):1640+R()*280;x0=turns==2?-B+350:turns==1?2*B-300-(A-tgt-170)/(N*1.05):-270-(A-92)/(N*(n<1?.97+R()*.03:.97+R()*.07));let x=x0,y=A,steep=R()<.5,run=0,legs=2+(R()<.5);ref=[[x,y,0]];
+    const s=()=>N*(steep?1.17+hard*.1:.95-hard*.05);
     for(let leg=0;leg<turns;leg++){const dir=leg%2?-1:1,w=W(dir),end=dir*B;
-      const first=leg?440:560;x+=dir*first;y-=first*.265*w;
+      const first=leg?440:560;x+=dir*first;y-=first*N*(leg?1:.8)*w;
       while((end-x)*dir>210){ref.push([x,y,leg]);const k=R();if(R()>skip){if(k<.6)air(x,y+gap*.5,1,leg);if(k>.4)air(x,y-gap*.5,-1,leg)}
         const d=Math.min(dx,(end-x)*dir),ny=y-s()*w*d;
         x+=dir*d;y=ny;if(++run>=legs){steep=!steep;run=0;legs=2+(R()<.5)}}
-      y-=Math.max(0,(end-x)*dir)*.27*w;x=end;ref.push([x,y,leg],[x+dir*140,y-72,leg],[x,y-144,leg+1]);y-=144}
+      y-=Math.max(0,(end-x)*dir)*N*1.05*w;x=end;ref.push([x,y,leg],[x+dir*140,y-72,leg],[x,y-144,leg+1]);y-=144}
     // final, in among the towers
-    const w=W(last),px=-last*(mis=='confined'?300:270),fs=(y-tgt)/Math.abs(px-x);if(fs/w<.235||fs/w>.335){if(tries<399)continue}
-    let k=0;for(let q=turns?440:760;q<Math.abs(px-x)-120;q+=dx){const gx=x+last*q,gy=y-fs*q+(k++%2?9:-9),lo=gy-gap*.5;ref.push([gx,gy,turns]);
+    if(!turns){x+=last*560;y-=560*N*.7;ref.push([x,y,0])} // straight in: room for the entry
+    const w=W(last),px=-last*(mis=='confined'?300:270),fs=(y-tgt)/Math.abs(px-x);if(fs/w<N*(turns?.98:.9)||fs/w>N*1.35){if(tries<399)continue}
+    let k=0;for(let q=turns?440:200;q<Math.abs(px-x)-120;q+=dx){const gx=x+last*q,gy=y-fs*q+(k++%2?9:-9),lo=gy-gap*.5;ref.push([gx,gy,turns]);
       if(lo<380&&!M.water&&R()<(n<1?0:easy?.3:1)){if(R()<.4)o.push({t:'bldg',x:gx,h:lo-6,w:54,leg:turns});else o.push({t:'tower',x:gx,h:lo,leg:turns})}if(R()<(n<1?0:easy?.15:.6))air(gx,gy+gap*.5,1,turns)}
     ref.push([px,tgt,turns],...(mis=='confined'?[[-last*plen/2,60,turns],[-last*20,0,turns]]:[[-last*40,padH,turns]]));if(n>0&&mis=='field')o.push({t:'pylon',x:px,h:42,leg:turns});break}
   const len=plen,lz=[-len/2,len/2],SL=Math.min(-B-640,x0-(turns<2?1550:1000)),SR=B+640;
@@ -182,7 +188,7 @@ function makeLevel(n,seed,mis){
 // Traffic: an airplane, parachutists or a flock crosses ahead every so often, aimed near where you will be, not right at you
 function traffic(h,L,d){
   if(!L.R||L.n<2||h.first||h.turn||h.y<330)return;h.next=(h.next??4)-d;if(h.next>0)return;
-  const R=L.R,n=L.n,k=n<3?.7+R()*.3:R(),D=h.dir,ps=h.k||1,S=-h.vy*ps,V=h.vx*ps,sg=R()<.5?-1:1,off=sg*(Math.max(46,70-n*3)+R()*85);h.next=(n<3?16:Math.max(5.5,11-n*.6))+R()*5;
+  const R=L.R,n=L.n,k=n<3?.7+R()*.3:R(),D=h.dir,ps=h.k||1,S=-h.vy*ps,V=h.vx*ps*P.gs,sg=R()<.5?-1:1,off=sg*(Math.max(46,70-n*3)+R()*85);h.next=(n<3?16:Math.max(5.5,11-n*.6))+R()*5;
   const put=(q,ahead,close)=>L.o.push({...q,m:1,x:h.x+D*ahead,y:h.y+12-S*ahead/close+off});
   if(k<.36)put({t:'plane',r:9,rx:27,v:-D*140,vy:0},1650,V+140);
   else if(k<.68)for(let i=0,c=2+(R()<.4);i<c;i++)L.o.push({t:'chute',m:1,r:14,v:(R()-.5)*8,vy:-11,x:h.x+D*(1000+i*110),y:h.y+12-(S-11)*(1000+i*110)/V+off+sg*(28+i*42)});
@@ -191,8 +197,8 @@ function traffic(h,L,d){
 // heading: dir is 1 right, -1 left; turn runs 0 to 1 through a 180; f is how much of the fuselage faces right
 // Autorotation descent rate (fpm) against airspeed (kt), lever down at normal RPM: lowest around 60 kt, best glide near 70,
 // climbing steadily below 60 to about 4,650 fpm with no airspeed, and rising again toward the red line.
-const sinkFpm=v=>v<P.vm?P.sm+P.s0*(1-Math.max(0,v)/P.vm)**1.15:P.sm+P.kq*(v-P.vm)**2;
-const newHeli=L=>({x:L?L.x0-(P.cruise*L.dir0-L.wind)*L.fail*P.ws:0,y:L?L.a0:P.A0,vx:P.cruise,vy:0,r:1.04,eng:1.04,pow:true,first:true,powEnd:L?L.fail:0,crank:0,starts:0,tk:0,col:.55,cyc:0,dir:L?L.dir0:1,turn:0,f:L?L.dir0:1,s:0,t:0,over:0,state:'fly'});
+const sinkFpm=v=>v<P.vm?P.sm+P.s0*(1-Math.max(0,v)/P.vm)**1.5:P.sm+P.kq*(Math.max(0,v-P.vm)/P.kv)**P.kp;
+const newHeli=L=>({x:L?L.x0-(P.cruise*L.dir0-L.wind)*L.fail*P.ws*P.gs:0,y:L?L.a0:P.A0,vx:P.cruise,vy:0,r:1.04,eng:1.04,pow:true,first:true,powEnd:L?L.fail:0,crank:0,starts:0,tk:0,col:.55,cyc:0,dir:L?L.dir0:1,turn:0,f:L?L.dir0:1,s:0,t:0,over:0,state:'fly'});
 // Missions: where the pad is. hospital: rooftop pad. confined: trees close on both sides. rig: platform over water. ship: heaving deck.
 const MIS={field:{name:'Field'},hospital:{name:'Hospital rooftop',short:'Hospital',padH:90,len:200},confined:{name:'Confined area',short:'Confined area',len:260},rig:{name:'Oil rig',short:'Oil rig',padH:70,len:220,water:1},ship:{name:'Ship deck',short:'Ship',padH:26,len:200,water:1,heave:5}};
 const misFor=n=>n<3?'field':['field','hospital','confined','rig','ship'][(n-3)%5];
@@ -210,14 +216,14 @@ function step(h,L,inp,d){
   const v=Math.abs(h.vx)*P.kt,lo=  // backward flight: same curve on the speed through the air
     (sinkFpm(v)-sinkFpm(Math.max(v,P.vm)))/60*(ag<50?.2+.8*Math.max(0,ag)/50:1)*(ag<120?1-.75*Math.max(0,h.cyc):1); // a low flare trades speed for lift; ground effect smothers most of the low-speed sink in the last 50 ft
   h.ls=(h.ls??0)+(lo-(h.ls??0))*Math.min(1,P.lsRate*d);
-  const sink=(sinkFpm(Math.max(v,P.vm))/60+h.ls+Math.max(0,.9-h.r)*170)*ige;
+  const sink=((sinkFpm(Math.max(v,P.vm))+P.so)/60+h.ls+Math.max(0,.9-h.r)*170)*ige;
   const was=h.pow;h.pow=h.t<h.powEnd;if(was&&!h.pow){h.failed=true;h.first=false;h.fT=h.t;h.tk=1} // torque gone: nose yaws left and tucks down
   if(!h.pow){h.crank=inp.start?h.crank+d:Math.max(0,h.crank-4*d);
     if(h.crank>=P.crank&&!h.starts){ // one restart a run: after that the starter just turns it over
       h.crank=0;h.pow=true;h.started=true;h.powEnd=h.t+P.run+(L.R?L.R():0);h.starts++}}
   h.eng=h.pow?h.eng+(1.04-h.eng)*Math.min(1,5*d):h.crank?h.eng+(.2+(h.starts?.035*Math.sin(h.t*11):0)-h.eng)*5*d:h.eng*Math.exp(-1.5*d);
   // powered: 40% lever holds level, full up climbs 3,000 fpm, full down drops 4,500 fpm
-  const vt=h.pow?Math.min(h.col>.4?(h.col-.4)*84:(h.col-.4)*188,((L.a0||P.A0)-h.y)*1.5):-sink+(h.col*h.r*h.r-P.trim)*P.lift*(ag<30&&h.col*h.r*h.r>P.trim?P.cushion:1)*(h.col*h.r*h.r>P.trim&&ag>50?cl(v/60,.35,1):1)+aft*q*P.flareLift-fwd*9-h.s*P.turnSink;
+  const vt=h.pow?Math.min(h.col>.4?(h.col-.4)*84:(h.col-.4)*188,((L.a0||P.A0)-h.y)*1.5):-sink+(h.col*h.r*h.r-P.trim)*P.lift*(1-.18*cl((ag-60)/100,0,1))*(ag<30&&h.col*h.r*h.r>P.trim?P.cushion:1)*(h.col*h.r*h.r>P.trim&&ag>50?cl(v/50,.35,1):1)+aft*q*P.flareLift-fwd*9-h.s*P.turnSink;
   h.vy+=(vt-h.vy)*(h.pow?9:3.3)*d;
   // cyclic sets acceleration; centred, it holds the airspeed you released at
   // aft cyclic brakes; held near a stop it backs the helicopter up (to about 25 kt rearward)
@@ -228,12 +234,12 @@ function step(h,L,inp,d){
   h.gw=(h.gw||0)*(1-.7*d)+(Math.random()*2-1)*1.732*P.gust*Math.sqrt(1.4*d); // light gusts everywhere (wandering, about ±1-2 kt)
   h.vx+=(h.vset+h.gw-h.vx)*1.5*d;
   const eq=P.rpmDown-P.droop*h.col**1.2-.12*(1-cl(-h.vy/P.sink,0,1))+P.flareRpm*aft*q-.08*fwd+h.s*P.turnRpm;
-  h.r+=h.pow?(1.04-h.r)*4*d:(eq-h.r)*(P.rate+P.pull*Math.max(0,h.col-.45))*(ag<40?.5:1)*d; // ground effect: the rotor holds its energy longer in the last 40 ft
+  h.r+=h.pow?(1.04-h.r)*4*d:(eq-h.r)*(P.rate+P.pull*Math.max(0,h.col-.45)+(eq<h.r?14*cl(h.col-.52,0,.08)*cl((ag-40)/40,0,1):0))*(ag<40?.5:1)*d; // ground effect: the rotor holds its energy longer in the last 40 ft
   if(!h.pow)h.r-=P.slowPull*Math.max(0,h.col-.25)*cl(1-v/60,0,1)*(ag<40?.5:1)*d; // at low airspeed, holding collective up spends rotor energy fast
-  if(!h.pow)h.r-=(1.6*Math.max(0,.8-h.r)*Math.max(0,h.col-.45)+26*Math.max(0,.89-h.r)*cl(h.col-.48,0,.09)*P.rate/.42)*cl((ag-40)/40,0,1)*d; // too much pitch left in: under 89% blade drag wins, and RPM keeps falling until the lever comes down or the rotor stalls. At 50% lever and below, a 90% glide holds
+  if(!h.pow)h.r-=(1.6*Math.max(0,.8-h.r)*Math.max(0,h.col-.45)+32*Math.max(0,.89-h.r)*cl(h.col-.48,0,.09)*P.rate/.42)*cl((ag-40)/40,0,1)*d; // too much pitch left in: under 89% blade drag wins, and RPM keeps falling until the lever comes down or the rotor stalls. At 50% lever and below, a 90% glide holds
   if(h.r>P.osr){h.over+=d;h.os=(h.os||0)+d}else h.os=Math.max(0,(h.os||0)-3*d); // os: how long past the red line, right now
   h.horn=h.r<.97&&h.col>.03;  // like the R22: 97%, silent with the lever full down
-  const gx=h.vx*h.f-L.wind;h.k=pace(L,h.y);h.x+=gx*h.k*d;h.y+=h.vy*h.k*d;
+  const gx=h.vx*h.f-L.wind;h.k=pace(L,h.y);h.x+=gx*P.gs*h.k*d;h.y+=h.vy*h.k*d;
   if(h.tk>0){const e=Math.min(1,(h.t-h.fT)/.3)*h.tk;h.vx+=7*e*d;h.vset=(h.vset??h.vx)+7*e*d;h.tk=Math.max(0,h.tk-(.4+2.2*aft)*d)} // aft cyclic checks the tuck
   h.pitch=-4+24*aft-26*fwd-(h.tk>0?15*Math.min(1,(h.t-h.fT)/.3)*h.tk:0);
   const end=(why,kind)=>{h.state='crash';h.why=why;h.kind=kind};
@@ -292,7 +298,7 @@ let KB=structuredClone(KDEF);try{const q=JSON.parse(localStorage.getItem('auto-k
 // Settings: 1 is the normal feel. Drags apply to touch and mouse.
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,SDEF={ls:1,cs:1,ld:1,cd:1,ms:1,mfly:0,soft:0,spring:0,lrev:0,crev:0,vol:1,wind:1,shake:+!still,streak:+!still};let SET={...SDEF};
 try{const q=JSON.parse(localStorage.getItem('auto-set'));for(const k in SDEF)if(typeof q?.[k]=='number'&&q[k]>=0&&q[k]<=2.5)SET[k]=q[k]}catch{}
-const mfly=()=>kb&&!!SET.mfly,mA=()=>mfly()?'move the mouse '+(SET.crev?'right':'left'):'hold '+K('lt'),feel=v=>v*(1-SET.soft)+v**3*SET.soft,LD=()=>SET.lrev?'up':'down',LU=()=>SET.lrev?'down':'up',CL=()=>SET.crev?'right':'left'; // soft: gentler near center, full throw unchanged
+const mfly=()=>kb&&!!SET.mfly,mA=()=>mfly()?'move the mouse '+(SET.crev?'right':'left'):'hold '+K('lt'),feel=v=>v*(1-SET.soft)+v**3*SET.soft,LD=()=>SET.lrev?'up':'down',LU=()=>SET.lrev?'down':'up',tB=()=>tilt?'tilt the top of the phone toward you':`drag ${CL()} on the right`,Up1=t=>t[0].toUpperCase()+t.slice(1),CL=()=>SET.crev?'right':'left'; // soft: gentler near center, full throw unchanged
 const KN={Mouse0:'L Click',Mouse1:'Mid Click',Mouse2:'R Click',Mouse3:'Mouse 4',Mouse4:'Mouse 5',WheelUp:'Wheel ↑',WheelDown:'Wheel ↓',Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'L Shift',ShiftRight:'R Shift',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`',PageUp:'PgUp',PageDown:'PgDn',Insert:'Ins',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'},
  kn=c=>KN[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num '),names=a=>KB[a].includes('ShiftLeft')&&KB[a].includes('ShiftRight')?['Shift']:KB[a].filter(Boolean).map(kn),
  K=a=>names(a)[0]||{turn:'the 180 button',fire:'the Fire button',start:'the Engine restart button'}[a]||'the '+(a=='up'||a=='dn'?'collective':'cyclic')+' slider',actOf=c=>{for(const a in KB)if(c&&KB[a].includes(c))return a},held=a=>KB[a].some(c=>c&&keys.has(c));
@@ -340,7 +346,7 @@ function tach(){
   for(let v=50;v<=110;v+=10)o+=`<text x="60" y="${tp(0,v,39)[1]+3.5}" fill="#f6f1e4" font-size="${v==110||v==50?9.5:10}" text-anchor="middle">${v}</text>`;
   o+='<text x="60" y="19" fill="#c9c5ba" font-size="9" text-anchor="middle">% RPM</text><text x="24" y="38" fill="#f6f1e4" font-size="13" font-weight="700" text-anchor="middle">E</text><text x="96" y="38" fill="#f6f1e4" font-size="13" font-weight="700" text-anchor="middle">R</text><text id="env" x="38" y="108" fill="#ffc93c" font-size="13" font-weight="700" text-anchor="middle"></text><text id="rnv" x="82" y="108" fill="#ffc93c" font-size="13" font-weight="700" text-anchor="middle"></text>';
   return o+'<path id="en" d="M4 59.500 45 61.300 45 62.700 4 64.500Z" fill="#fff"/><path id="rn" d="M116 59.500 75 61.300 75 62.700 116 64.500Z" fill="#fff"/><circle cx="8" cy="62" r="5" fill="#4a5059"/><circle cx="112" cy="62" r="5" fill="#4a5059"/></svg>'}
-function gauges(){$('tachbox').innerHTML=tach();$('g2').innerHTML=asi()+vsi()}
+function gauges(){$('tachbox').innerHTML=tach();$('asib').innerHTML=asi();$('g2').innerHTML=vsi()}
 
 function controls(){const nf=h.f<0?-1:1;if(nf!=noseDir){noseDir=nf;$('cL').textContent=nf<0?'Fwd':'Aft';$('cR').textContent=nf<0?'Aft':'Fwd'}
   const p=cl(inp.col,0,1),sv=tilt?-inp.cyc*(h.f<0?-1:1):stick;$('lv').style.bottom=`calc((100% - 18px)*${p.toFixed(3)})`;$('st').style.left=(50+44*sv).toFixed(1)+'%';
@@ -390,7 +396,7 @@ function tick(){if(!ac||!sound)return;const t=ac.currentTime,sr=ac.sampleRate,n=
 function sfx(f,t=.18,type='triangle',to=f){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(to,ac.currentTime+t);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(out);o.start();o.stop(ac.currentTime+t)}
 
 // flow
-function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('ins').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('kbm').hidden=mode!='pause';$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
+function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('ins').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('kbm').hidden=mode!='pause';$('hint').hidden=true;$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
 function begin(){clearTimeout(cardT);an1=1;ammo=6;banked=0;reloadAt=total+RELOAD;rk=[];lastShot=-9;$('am').textContent=ammo;$('fr').disabled=false;useHeli(HK);L=daily?makeLevel(5,daily.seed,daily.mis):makeLevel(lvl,(Math.random()*1e9)|0);if(!daily&&lvl>0&&fails>=2)L.o=L.o.filter(o=>o.h!=null||Math.random()>.3); // third try: quietly a little clearer
   h=newHeli(L);bits=[];inp={col:.55,cyc:0};stick=0;lastSf=h.f<0?-1:1;ptr.clear();tiltZero=null;aim=null;got=0;ax=.5-.22*h.f;mode='fly';$('card').hidden=true;les=null;document.activeElement?.blur();hud()}
 const tight=()=>W<700||Hv<460&&W<1000; // phones: a short status line, so the map keeps its place at the top
@@ -399,9 +405,10 @@ function hud0(){$('score').textContent=total;const rn=(L.g||[]).filter(q=>q.k=='
 // Levels: 0 is the tutorial, 1 a straight-in auto, 2 brings in the 180, and it gets harder from there
 let tutDone=false;try{tutDone=localStorage.getItem('auto-tut')=='1'}catch{}
 const nm=n=>daily?'Daily '+daily.date.slice(5):n<1?'Tutorial':'Level '+n,doneTut=()=>{tutDone=true;try{localStorage.setItem('auto-tut','1')}catch{}};
+const POLAR44={path:.245/.28,sm:1300/1450,vm:55/53,kq:639/449,kv:35/22,kp:1.28/1.4,glideKt:90/75,bandLo:70/60,bandHi:90/70,steepKt:50/45}; // the Chinook flies the R44's glide figures
 const HELI={r22:{name:'R22',col:['#f4f3ef','#dcdde0','#b6b9c0'],sc:1.25,need:0,mod:{}},
-  r44:{name:'R44',col:['#f4f3ef','#dcdde0','#b6b9c0'],sc:1.2,need:0,mod:{turnRpm:1.18,rate:.75,pull:.8,slowPull:.75,hx:1.25,sm:1350/1250,vm:55/60,kq:.266/.9,s0:3300/3400,osr:1.08/1.1,glideKt:90/70,bandLo:70/60,bandHi:90/70,steepKt:55/50}},
-  tur:{name:'Chinook',col:['#56653a','#647449','#46532f'],sc:1.25,need:0,mod:{rate:.6,pull:.65,slowPull:.6,turnRpm:.556,hx:1.25}}},P0={...P};
+  r44:{name:'R44',col:['#f4f3ef','#dcdde0','#b6b9c0'],sc:1.2,need:0,mod:{turnRpm:1.18,rate:.75,pull:.8,slowPull:.75,hx:1.25,osr:1.08/1.1,...POLAR44}},
+  tur:{name:'Chinook',col:['#56653a','#647449','#46532f'],sc:1.25,need:0,mod:{rate:.6,pull:.65,slowPull:.6,turnRpm:.556,hx:1.25,...POLAR44}}},P0={...P};
 let HK='r22',HC=HELI.r22.col;try{HK=localStorage.getItem('auto-heli')||'r22'}catch{}
 const useHeli=k=>{const was=HK;HK=HELI[k]?k:'r22';HC=HELI[HK].col;Object.assign(P,P0);for(const[a,m]of Object.entries(HELI[HK].mod))P[a]=/^(glideKt|bandLo|bandHi|steepKt)$/.test(a)?Math.round(P0[a]*m):P0[a]*m;if(was!=HK||!$('tach'))gauges();try{localStorage.setItem('auto-heli',HK)}catch{}};
 useHeli(HK);
@@ -441,7 +448,7 @@ function bindSlot(c){const [a,i]=slot;
 addEventListener('keyup',e=>{if($('kd').open&&e.code=='Space'&&performance.now()-boundAt<600)e.preventDefault()},true);let boundAt=-1e9; // Space just bound: letting go must not click the focused slot
 $('kd').addEventListener('cancel',e=>{if(slot)e.preventDefault()});$('kd').addEventListener('close',()=>{slot=null});
 $('kbm').onclick=()=>{slot=null;kMsg(KHELP);$('kd').classList.toggle('keys',kb);setRows();keyRows();$('kd').showModal();$('kd').scrollTop=0;$('kdx').focus({preventScroll:true})};$('kdx').onclick=()=>$('kd').close();$('kdr').onclick=()=>{slot=null;KB=structuredClone(KDEF);SET={...SDEF};keepSet();try{localStorage.removeItem('auto-keys');localStorage.removeItem('auto-set')}catch{}keyLabels();setRows();keyRows();kMsg('Everything is back to the original settings.')};keyLabels();
-function titleCard(){$('kbm').hidden=false;$('go').textContent=resume?'Continue level '+resume.lvl:tutDone?'Fly level 1':'Tutorial';$('alt').hidden=false;$('alt').textContent=resume?'Start over':tutDone?'Tutorial':'Skip tutorial';$('hsel').hidden=$('ins').hidden=$('dly').hidden=false;heliPicker()}
+function titleCard(){$('hint').hidden=false;sndHint();$('kbm').hidden=false;$('go').textContent=resume?'Continue level '+resume.lvl:tutDone?'Fly level 1':'Tutorial';$('alt').hidden=false;$('alt').textContent=resume?'Start over':tutDone?'Tutorial':'Skip tutorial';$('hsel').hidden=$('ins').hidden=$('dly').hidden=false;heliPicker()}
 $('go').onclick=()=>{audio();if(clock-endT<.35)return;if(mode=='pause'){mode='fly';$('card').hidden=true;return}
   if(daily){total=0;begin();return}
   if(mode=='title'&&resume){({lvl,total,fails}=resume);landed=0;resume=null;begin();return}
@@ -454,22 +461,22 @@ $('sk').onclick=()=>lvl<1?skip():skipLevel();$('dly').onclick=()=>{if(clock-endT
 const near=()=>{const to=(L.padC-h.x)*h.dir;return to>-len2()&&to<620},sign=()=>(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<290&&(q.x-h.x)*h.dir>-200&&Math.abs(q.y-h.y)<300);
 const kt=()=>Math.abs(h.vx)*P.kt,entry=()=>inp.col<.12&&inp.cyc>.25,keyAft=()=>kb?K('lt'):'left on the right side';
 const LES={0:[
-  {when:()=>h.t>.4,ok:1,m:()=>`Engine running at ${L.a0.toLocaleString()} feet. Collective: ${kb?K('up')+' and '+K('dn'):'drag up and down on the left'}. Cyclic: ${mfly()?'move the mouse left and right':kb?K('lt')+' and '+K('rt'):'drag sideways on the right'}; ${SET.spring&&!mfly()?'it springs back to center when you let go':'it stays where you leave it'}, and ${kb?K('ctr'):'a double-tap on the right'} centers it. The engine is about to quit.`},
-  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'Engine failure! The nose yaws and pitches down. Enter the auto: collective full down and aft cyclic to check the nose. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${CL()} on the right.`)},
+  {when:()=>h.t>.4,ok:1,m:()=>`Engine running at ${L.a0.toLocaleString()} feet. Collective: ${kb?K('up')+' and '+K('dn'):'drag up and down on the left'}. Cyclic: ${mfly()?'move the mouse left and right':kb?K('lt')+' and '+K('rt'):tilt?'tilt the phone fore and aft':'drag sideways on the right'}; ${tilt?'level is however you hold it at the start':SET.spring&&!mfly()?'it springs back to center when you let go':'it stays where you leave it'}, and ${kb?K('ctr'):'a double-tap on the right'} centers it. The engine is about to quit.`},
+  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'Engine failure! The nose yaws and pitches down. Enter the auto: collective full down and aft cyclic to check the nose. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${tilt?tB():CL()+' on the right'}.`)},
   {show:3,m:()=>'Good. Center the cyclic once the nose is level: '+(kb?`press ${K('ctr')}.`:'double-tap the right side.')},
-  {ok:1,m:()=>'Top left is the tach: left needle engine, right needle rotor. Keep rotor RPM 90 to 110%. Collective up lowers RPM, down raises it.'},
-  {until:()=>kt()>=P.bandLo&&kt()<=P.bandHi&&clock-les.t>4,max:14,m:()=>`Top right is airspeed. Glide between ${P.bandLo} and ${P.bandHi} knots. `+(mfly()?'Mouse '+(SET.crev?'left':'right'):kb?K('rt'):'Forward cyclic')+' speeds you up, '+(mfly()?'mouse '+(SET.crev?'right':'left'):kb?K('lt'):'aft')+' slows you down.'},
-  {show:6,m:()=>`Stay between ${P.bandLo} and ${P.bandHi}. 90% rotor RPM at ${P.glideKt} knots stretches the glide. Slowing toward ${P.steepKt} knots steepens it.`},
+  {ok:1,m:()=>'At the top right, the left gauge is the tach: left needle engine, right needle rotor. Keep rotor RPM 90 to 110%. Collective up lowers RPM, down raises it.'},
+  {until:()=>kt()>=P.bandLo&&kt()<=P.bandHi&&clock-les.t>4,max:14,m:()=>`The gauge to the right of it is airspeed. Glide between ${P.bandLo} and ${P.bandHi} knots. `+(mfly()?'Mouse '+(SET.crev?'left':'right'):kb?K('rt'):'Forward cyclic')+' speeds you up, '+(mfly()?'mouse '+(SET.crev?'right':'left'):kb?K('lt'):'aft')+' slows you down.'},
+  {show:6,m:()=>`Stay between ${P.bandLo} and ${P.bandHi}. 90% rotor RPM at ${P.glideKt} knots stretches the glide; get it back to 97% by 500 feet. Slowing toward ${P.steepKt} knots steepens it.`},
   {ok:1,m:()=>'Next, the 180. You turn around to avoid obstacles or storms. Rotor RPM rises in the turn, so add a little collective to keep it under 110%.'},
   {go:()=>inp.turn||h.turn>0,m:()=>(kb?'Press '+K('turn'):'Tap 180')+' to turn around. Add collective as the RPM climbs.'},
   {when:()=>!h.turn&&h.dir!=L.dir0,go:()=>inp.turn||h.turn>0,m:()=>'Now turn back toward the pad: '+(kb?K('turn'):'180')+' again, with a little collective for the RPM. Pressing it mid-turn cancels the turn.'},
   {when:()=>!h.turn&&h.dir==L.dir0,ok:1,m:()=>'Air restart. You get one per run, and the engine only runs for a few seconds before it quits again.'},
   {until:()=>h.pow,max:20,m:()=>(kb?'Hold '+K('start'):'Hold the Engine restart button')+' until the engine catches.'},
   {until:()=>!h.pow,max:12,m:()=>'Engine running. Raise the collective to climb while you have power.'},
-  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'It quit again. Enter the auto: collective full down and aft cyclic. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${CL()} on the right.`)},
+  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'It quit again. Enter the auto: collective full down and aft cyclic. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${tilt?tB():CL()+' on the right'}.`)},
   {show:5,m:()=>`Glide at ${P.bandLo} to ${P.bandHi} knots toward the H.`+' Rings are worth 25 points, stars 100.'},
   {show:5,m:()=>(kb?K('fire'):'Fire')+' shoots the pistol at anything in your way. You get 6 rounds.'},
-  {when:()=>h.y<85&&near(),go:()=>inp.cyc>.3||kt()<36,m:()=>'Flare! Pull the cyclic aft to slow down. '+(kb?mA()[0].toUpperCase()+mA().slice(1)+'.':`Drag ${CL()} on the right side.`)},
+  {when:()=>h.y<85&&near(),go:()=>inp.cyc>.3||kt()<36,m:()=>'Flare! Pull the cyclic aft to slow down. '+(kb?mA()[0].toUpperCase()+mA().slice(1)+'.':Up1(tB())+'.')},
   {when:()=>h.y<32&&h.vy<-4&&near(),go:()=>inp.col>.6&&inp.cyc<.3,m:()=>'Level the skids (center the cyclic: '+(kb?K('ctr'):'double-tap the right')+') and pull the collective up to cushion the touchdown. '+(kb?`Hold ${K('up')}.`:`Drag ${LU()} on the left.`)}],
  2:[{when:()=>h.t>.4,ok:1,m:()=>'Level 2 brings in the 180. Fly away from the pad, turn around at the turn sign before the storm, then come back and land.'},
   {when:sign,until:()=>inp.turn||h.turn>0,max:8,m:()=>'Turn sign! '+(kb?'Press '+K('turn'):'Tap 180')+' to turn around, and add a little collective as the RPM rises. Press it again mid-turn to cancel.'}]};
@@ -479,7 +486,8 @@ function lesson(){if(mode!='fly')return null;const Q=LES[lvl];if(!Q)return null;
     if(!les.on){if(s.when&&!s.when())return null;les.on=1;les.t=clock;les.okd=false}
     if(s.go?s.go():s.ok?les.okd:s.until?s.until()||clock-les.t>s.max:clock-les.t>s.show){les.i++;les.on=0;continue}
     return{m:s.m(),hold:!!(s.go||s.ok),ok:!!s.ok}}}
-$('snd').onclick=()=>{sound=!sound;$('snd').style.opacity=sound?1:.45};
+$('snd').onclick=()=>{sound=!sound;audio();$('snd').textContent=sound?'Snd':'Muted';$('snd').setAttribute('aria-pressed',sound);$('snd').style.opacity=sound?1:.7;sndHint();if(sound)setTimeout(()=>sfx(620,.18,'square'),60)};
+function sndHint(){$('hint').textContent=sound?'Turn your sound on. You fly by rotor noise and the low RPM horn.':'Sound is muted. Tap Muted at the top to hear the rotor and the low RPM horn.';$('hint').className=sound?'':'w'}
 const pause=()=>{if(mode=='fly'){mode='pause';ptr.clear();stick=inp.cyc=0;inp.start=false;card('Paused','Rotor RPM '+Math.round(h.r*100)+'%, '+Math.round(h.y)+' feet to go.','Resume',daily?'Main menu':lvl<1?'Skip tutorial':'Skip level')}};
 // Rounds leave along the fuselage line: nose up shoots up, nose down shoots down.
 // Pistol: the pilot leans out and fires six rounds per auto along the nose. Hits take out every obstacle except storm clouds.
@@ -489,7 +497,7 @@ function reloadCheck(){while(total>=reloadAt){banked++;reloadAt+=RELOAD;hud()}if
   if(was<6){bits.push({x:h.x,y:h.y+50,vx:0,vy:22,a:0,l:1.6,txt:'Reloaded'});sfx(700,.06,'square',500);setTimeout(()=>sfx(420,.07,'square',300),90);setTimeout(()=>sfx(900,.05,'square',800),220);h.reload=h.t}}
 function fire(){if(mode!='fly'||ammo<1||clock-lastShot<.25||Math.abs(h.f)<.5)return;lastShot=clock;ammo--;$('am').textContent=ammo;if(!ammo)hud();$('fr').disabled=!ammo;
   const sd=h.f<0?-1:1,a=(h.pitch||0)*Math.PI/180;if(h.vx>0)h.vx=Math.max(0,h.vx-2/P.kt);h.vset=h.vx-(h.gw||0); // arm and pistol out the window: a little drag each shot
-  rk.push({x:h.x+sd*26*Math.cos(a),y:h.y+10+26*Math.sin(a),vx:h.vx*h.f*(h.k||1)+sd*1150*Math.cos(a),vy:h.vy*(h.k||1)+1150*Math.sin(a),l:.9});crunch(.07,.9);sfx(1900,.05,'square',260);sfx(140,.08,'triangle',60)}
+  rk.push({x:h.x+sd*26*Math.cos(a),y:h.y+10+26*Math.sin(a),vx:h.vx*h.f*(h.k||1)*P.gs+sd*1150*Math.cos(a),vy:h.vy*(h.k||1)+1150*Math.sin(a),l:.9});crunch(.07,.9);sfx(1900,.05,'square',260);sfx(140,.08,'triangle',60)}
 function pop(o){L.o=L.o.filter(q=>q!=o);total+=10;hud();crunch(.18,.7);sfx(900,.08,'square',200);const R=Math.random,C=o.hue<.5?['#f2b632','#d2452f']:['#f6f1e4','#2b6cb0'];
   for(let i=0;i<16;i++){const t=R()*6.28,v=50+R()*120;bits.push({b:1,col:C[i%2],w:4+R()*7,x:o.x+Math.cos(t)*o.r*.6,y:o.y+Math.sin(t)*o.r*.6,vx:Math.cos(t)*v,vy:Math.sin(t)*v,a:R()*6,l:1.8,air:1})}
   bits.push({gear:'scrap',col:'#7a5230',x:o.x,y:o.y-o.r-14,vx:0,vy:-20,a:0,sp:2,l:2.4,air:1},{x:o.x,y:o.y+8,vx:0,vy:26,a:0,l:1.2,txt:'+10'})}
@@ -536,7 +544,7 @@ $('pz').onclick=pause;document.addEventListener('visibilitychange',()=>document.
 // Controls: drags are relative, so nothing jumps when a thumb lands. Left half is collective, right half is cyclic.
 const keys=new Set(),TRAVEL=150,THROW=62;
 const grab=e=>{if(mode!='fly'||e.target.closest?.('button,#card,#kd'))return;if(e.pointerType!='mouse')e.preventDefault();else if((actOf('Mouse0')||mfly())&&!e.target.closest?.('[data-k]'))return;
-  const k=e.target.closest('[data-k]')?.dataset.k||(e.clientX<innerWidth/2?'col':'cyc');if(k=='cyc'&&!tilt&&performance.now()-lastCycUp<320&&Math.abs(e.clientX-lastCycX)<40)stick=0; // double-tap the cyclic side to center it
+  const k=e.target.closest('[data-k]')?.dataset.k||(e.clientX<innerWidth/2?'col':'cyc');if(k=='cyc'&&performance.now()-lastCycUp<320&&Math.abs(e.clientX-lastCycX)<40){stick=0;tiltZero=null} // double-tap the cyclic side to center it
   ptr.set(e.pointerId,{k,x:e.clientX,y:e.clientY,v:inp.col,s:stick})};
 $('app').addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')grab(e)});
 addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p||mode!='fly')return;
@@ -571,8 +579,15 @@ addEventListener('blur',()=>{mDown=0;keys.clear();inp.start=false});
 $('es').addEventListener('pointerdown',e=>{e.preventDefault();if(mode=='fly'){inp.start=true;try{$('es').setPointerCapture(e.pointerId)}catch{}}});for(const n of['pointerup','pointercancel'])$('es').addEventListener(n,()=>inp.start=false);
 // Phone tilt. Claude's viewer blocks motion sensors, so the button only appears where the page is hosted on its own.
 if(self===top&&'DeviceOrientationEvent'in window&&matchMedia('(pointer:coarse)').matches)$('tl').hidden=false;
-$('tl').onclick=async()=>{if(tilt){tilt=false;stick=0}else{try{const q=DeviceOrientationEvent.requestPermission;tilt=!q||await q.call(DeviceOrientationEvent)=='granted'}catch{tilt=false}tiltZero=null}$('tl').setAttribute('aria-pressed',tilt)};
-addEventListener('deviceorientation',e=>{if(!tilt||mode!='fly'||e.beta==null)return;tiltZero??=e.beta;const v=(e.beta-tiltZero)/20*SET.cd;inp.cyc=Math.abs(v)<.06?0:feel(cl(v,-1,1))});
+const tlab=t=>{$('tl').textContent=t||(tilt?'Tilt on':'Tilt');$('tl').setAttribute('aria-pressed',tilt)};
+$('tl').onclick=async()=>{tNow=tiltZero=null;if(tilt){tilt=false;stick=0;inp.cyc=0;return tlab()}
+  try{const q=DeviceOrientationEvent.requestPermission;tilt=!q||await q.call(DeviceOrientationEvent)=='granted'}catch{tilt=false}
+  if(!tilt){tlab('Blocked');setTimeout(tlab,1800);return}tlab();const t=performance.now();setTimeout(()=>{if(tilt&&tSeen<t){tilt=false;tlab('No sensor');setTimeout(tlab,1800)}},1500)}; // no reading: say so, and hand the cyclic back to the thumb
+// Tilt: fore and aft like the real cyclic, however the phone is held. Gravity is turned into the screen's own axes first, so upright and sideways feel the same.
+let tNow=null,tSeen=0;addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;tSeen=performance.now();if(!tilt)return;const D=Math.PI/180,b=e.beta*D,g=e.gamma*D,o=(screen.orientation?.angle??window.orientation??0)*D;
+  const a=Math.atan2(-(Math.cos(b)*Math.sin(g)*Math.sin(o)-Math.sin(b)*Math.cos(o)),Math.cos(b)*Math.cos(g))/D;let w=tNow==null?0:a-tNow;if(w>180)w-=360;if(w<-180)w+=360;tNow=tNow==null?a:tNow+w*.45;
+  if(mode!='fly')return;tiltZero??=tNow;const v=(tNow-tiltZero)/20*SET.cd,m=Math.abs(v);inp.cyc=m<.06?0:feel(cl(Math.sign(v)*(m-.06)/.94,-1,1))});
+addEventListener('orientationchange',()=>{tNow=tiltZero=null});
 
 // noise burst for the explosion (big) and the blades letting go (small)
 function crunch(t,v){if(!ac||!sound)return;const n=ac.sampleRate*t|0,b=ac.createBuffer(1,n,ac.sampleRate),q=b.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*(1-i/n)**2.2;
@@ -654,19 +669,19 @@ function tip(){
     if(up&&edge>70&&hp<110)return hp<55?'Too low for the '+dk+'! Stretch it':'Cross the edge 60 ft above the '+dk;
     if(hp<32&&h.vy<-4)return h.cyc>.3?'Level the skids!':h.col<.7?'Pull collective now!':'Hold it, cushion';
     if(hp<85&&g*P.kt>32)return'Flare! Aft cyclic';if(hp<85)return h.cyc>.3?'Level the skids':'Wait... pull at 30 ft';return up?'Flare at the edge of the '+dk:'Flare at 80 feet'}
-  if(lvl>2)return'';
+  if(lvl<3&&hp<500&&hp>120&&h.r<.95&&!h.pow)return'Below 500 feet: RPM up to 97%';if(lvl>2)return'';
   if(ft<3)return h.col>.25?'Engine failure! Collective down':'Good. Let RPM settle';
   if(h.vx*P.kt<32&&h.y>120)return'Too slow! Forward cyclic for airspeed';
   if(h.y<420&&to<-200)return'Pad is behind you. Turn 180';
   if(ft<6)return ft<4.5?'Rings are 25, stars are 100':(kb?K('fire')+' fires the pistol: 6 rounds':'Fire: 6 pistol rounds');
   const nx=L.ref.filter(q=>(q[0]-h.x)*h.dir>75&&q[1]<h.y+60&&h.y-q[1]<280).sort((a,b)=>Math.abs(a[0]-h.x)-Math.abs(b[0]-h.x))[0];
-  if(nx&&nx[1]){const sl=(h.y+10-nx[1])/Math.abs(nx[0]-h.x)*Math.abs(g)/P.cruise;if(sl<.245)return`Stretch it: 90% RPM, ${P.glideKt} knots`;if(sl>.31)return`Steepen: slow to ${P.steepKt}, lever down`}
+  if(nx&&nx[1]){const sl=(h.y+10-nx[1])/Math.abs(nx[0]-h.x)*Math.abs(g)/P.cruise;if(sl<P.path*.96)return`Stretch it: 90% RPM, ${P.glideKt} knots`;if(sl>P.path*1.3)return`Steepen: slow to ${P.steepKt}, lever down`}
   return'';
 }
 
 // ---------- drawing ----------
 const skies=[{a:'#5fb9c9',b:'#fde6b4',f:['#9fcfc6','#6fb0a5','#3d8577'],g:'#5c9a4b',d:'#3c7238',n:0},{a:'#2f86c9',b:'#c9ebf3',f:['#9cc9dc','#6aa3ba','#3f7c86'],g:'#78a843',d:'#4c7d30',n:0},{a:'#4a3b7c',b:'#ff9a5a',f:['#b8647a','#7d4770','#4a3159'],g:'#5a4a52',d:'#37303f',n:.4},{a:'#081226',b:'#23406b',f:['#1c3355','#142744','#0d1b31'],g:'#16302f',d:'#0c1f22',n:1},{a:'#7fa6d9',b:'#ffc7b0',f:['#c3b3cf','#9a8db5','#6a6a96'],g:'#6d9a5a',d:'#4f7a42',n:0,dawn:1},{a:'#8a96a3',b:'#c9cfd3',f:['#a7b0b8','#86919b','#65717c'],g:'#5f8051',d:'#466340',n:0,gray:1}];
-const X=x=>(x-h.x)*S+W*(mode=='title'?.5:ax);let gy=0,fast=0,dip=0;const Y=y=>gy-y*S;
+const X=x=>(x-h.x)*S+W*(mode=='title'?.5:ax);let gy=0,fast=0,dip=0,under=0;const Y=y=>gy-y*S;
 const circ=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 function ridge(par,base,amp,f,w){c.fillStyle=f;c.beginPath();c.moveTo(0,H);const o=h.x*par*S;for(let x=0;x<=W+12;x+=12){const u=(x+o)/w;c.lineTo(x,base-amp*(.55+.3*Math.sin(u)+.2*Math.sin(u*2.3+1)+.08*Math.sin(u*5.1)))}c.lineTo(W,H);c.fill()}
 function draw(){
@@ -681,7 +696,7 @@ function scene(){
   {let hp=h.agl??h.y;if(L.padH&&Math.abs(h.x-L.padC)<700)hp=Math.min(hp,h.y-deckY(L,h.t));
    const live=mode=='fly'||mode=='down'||mode=='grass'||mode=='crash'||mode=='pause',v=live&&mode!='crash'?h.vx*P.kt:65,lo=cl(1-(hp-25)/150,0,1),tz=live?1+(Hv<460?.28:.4)*lo+(1-lo)*cl((62-v)*.0052,-.15,.09)+.13*lo*cl(h.cyc,0,1)*(mode=='fly'?1:0):1;fast=cl((v-40)/50,0,1)*(live?1-lo:0);/* wider when fast, tighter when slow, and a push in for the flare */
    dip+=((live?cl((-h.vy*(h.k||1)-34)*.9,-22,46)*(1-lo):0)-dip)*.04;zm+=(tz-zm)*(mode=='title'?1:.05);S=S0*zm}
-  if(mode!='pause'&&mode!='title')ax+=(.5-((W<700?.13:.16)+(W<700?.07:.08)*fast)*h.f-ax)*.045;const K=skies[[0,4,1,2,5,3][Math.max(0,lvl-1)%6]],cam=Math.max(h.y,(Hv*(W<=560?.4:Hv<460?.46:.55)-46)/S);gy=Hv*(mode=='title'?.2:W<=560?.6:Hv<460?.54:.45)+cam*S-dip*(W<=560?1.3:Hv<460?.25:1);
+  if(mode!='pause'&&mode!='title'){const low=Hv<460&&W>560,lf=low?cl(-h.f,0,1):0;ax+=(.5-((W<700?.13:.16)+(W<700?.07:.08)*fast)*h.f*(1-.4*lf)-ax)*.045;under+=(lf*22-under)*.05} /* flying left on a sideways phone: a little lower and nearer the middle, clear of the tach */ const K=skies[[0,4,1,2,5,3][Math.max(0,lvl-1)%6]],cam=Math.max(h.y,(Hv*(W<=560?.4:Hv<460?.46:.55)-46)/S);gy=Hv*(mode=='title'?.2:W<=560?.6:Hv<460?.54:.45)+cam*S-dip*(W<=560?1.3:Hv<460?.25:1)+under;
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,K.a);g.addColorStop(1,K.b);c.fillStyle=g;c.fillRect(-30,-30,W+60,H+60);
   if(K.n==1)for(let i=0;i<70;i++){const b=hs(i,3);circ(hs(i,1)*W,hs(i,2)*H*.7,b<.15?1.6:b<.45?1.1:.7,b<.15?`rgba(223,233,255,${.75+.25*Math.sin(clock*2+i)})`:'#dfe9ffcc')}
   circ(W*.78,H*.3,K.n==1?22:34,K.n==1?'#f2ecd2':K.n?'#ffd98a':'#fff6d8');
@@ -1119,7 +1134,7 @@ function strip(){ // approach profile, top centre
   c.fillStyle='#0b1018cc';c.fillRect(x0-8,y0-6,sx(L.storm.L)-x0+8,ht+6);c.fillRect(sx(L.storm.R),y0-6,x0+w+8-sx(L.storm.R),ht+6);
   for(const o of L.o){if(o.m){circ(sx(o.x),sy(o.y),3,'#fff');continue}c.fillStyle='#ff8d7a';if(o.h!=null)c.fillRect(sx(o.x)-1,sy(o.h),2,sy(0)-sy(o.h));else if(o.rx){c.fillStyle='#ff8d7a';c.fillRect(sx(o.x-o.rx),sy(o.y)-1.2,sx(o.x+o.rx)-sx(o.x-o.rx),2.4)}else circ(sx(o.x),sy(o.y),2,'#ff8d7a')}
   for(const q of L.g||[])if(!q.got)circ(sx(q.x),sy(q.y),q.k=='ring'?1.8:3,q.k=='turn'?'#39d17c':'#ffd75e');
-  c.fillStyle='#39d17c';c.fillRect(sx(L.lz[0]),sy(0),sx(L.lz[1])-sx(L.lz[0]),4);if(h.turn)aim=null;if(mode=='fly'&&!h.pow&&!h.turn){const g=h.vx*h.f-L.wind,far=h.y*g/Math.max(6,-h.vy);aim=aim==null?h.y*g/P.sink:aim+(far-aim)*.05;let px=sx(h.x+aim),py=sy(0);const ox=sx(h.x),oy=sy(h.y),lim=px>x0+w?x0+w:px<x0?x0:null;if(lim!=null){py=oy+(py-oy)*(lim-ox)/(px-ox);px=lim}c.strokeStyle='#ff9d2e';c.lineWidth=1.5;c.beginPath();c.moveTo(sx(h.x),sy(h.y));c.lineTo(px,py);c.stroke();c.fillStyle='#ff9d2e';c.beginPath();c.moveTo(px,py+1);c.lineTo(px-6,py-9);c.lineTo(px+6,py-9);c.fill()}
+  c.fillStyle='#39d17c';c.fillRect(sx(L.lz[0]),sy(0),sx(L.lz[1])-sx(L.lz[0]),4);if(h.turn)aim=null;if(mode=='fly'&&!h.pow&&!h.turn){const g=(h.vx*h.f-L.wind)*P.gs,far=h.y*g/Math.max(6,-h.vy);aim=aim==null?h.y*g/27:aim+(far-aim)*.05;let px=sx(h.x+aim),py=sy(0);const ox=sx(h.x),oy=sy(h.y),lim=px>x0+w?x0+w:px<x0?x0:null;if(lim!=null){py=oy+(py-oy)*(lim-ox)/(px-ox);px=lim}c.strokeStyle='#ff9d2e';c.lineWidth=1.5;c.beginPath();c.moveTo(sx(h.x),sy(h.y));c.lineTo(px,py);c.stroke();c.fillStyle='#ff9d2e';c.beginPath();c.moveTo(px,py+1);c.lineTo(px-6,py-9);c.lineTo(px+6,py-9);c.fill()}
   circ(Math.max(x0,sx(h.x)),sy(h.y),4,'#ffc93c');
 }
 let tipNow='';
