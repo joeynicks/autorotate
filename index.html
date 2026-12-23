@@ -109,7 +109,7 @@ const P={hardFpm:1200,maxKt:42, // touchdown limits: descent rate and ground spe
   trim:.2,          // lever position that gives the normal glide
   rpmDown:1.09,     // RPM the rotor settles at with the lever full down
   droop:.45,        // how much a full pull lowers that
-  turnT:3.3,turnRpm:.17,turnSink:9, // seconds for a 180 at 65 kt, RPM rise and extra sink while turning
+  turnT:3.3,turnRpm:.26,turnSink:9, // seconds for a 180 at 65 kt, RPM rise and extra sink while turning
   rate:.42,         // how quickly RPM follows
   pull:.85,         // extra RPM bleed above 45% collective (low inertia blades)
   flareRpm:.2,flareLift:22,flareDrag:.45,hx:1.2,
@@ -379,8 +379,8 @@ function hud0(){$('score').textContent=total;const rn=(L.g||[]).filter(q=>q.k=='
 let tutDone=false;try{tutDone=localStorage.getItem('auto-tut')=='1'}catch{}
 const nm=n=>daily?'Daily '+daily.date.slice(5):n<1?'Tutorial':'Level '+n,doneTut=()=>{tutDone=true;try{localStorage.setItem('auto-tut','1')}catch{}};
 const HELI={r22:{name:'R22',col:['#f4f3ef','#dcdde0','#b6b9c0'],sc:1.25,need:0,mod:{}},
-  r44:{name:'R44',col:['#f4f3ef','#dcdde0','#b6b9c0'],sc:1.2,need:0,mod:{rate:.75,pull:.8,slowPull:.75,hx:1.25,sm:1350/1250,vm:55/60,kq:.266/.9,s0:3300/3400,osr:1.08/1.1,glideKt:90/70,bandLo:70/60,bandHi:90/70,steepKt:55/50}},
-  tur:{name:'Chinook',col:['#56653a','#647449','#46532f'],sc:1.25,need:0,mod:{rate:.6,pull:.65,slowPull:.6,turnRpm:.85,hx:1.25}}},P0={...P};
+  r44:{name:'R44',col:['#f4f3ef','#dcdde0','#b6b9c0'],sc:1.2,need:0,mod:{turnRpm:1.18,rate:.75,pull:.8,slowPull:.75,hx:1.25,sm:1350/1250,vm:55/60,kq:.266/.9,s0:3300/3400,osr:1.08/1.1,glideKt:90/70,bandLo:70/60,bandHi:90/70,steepKt:55/50}},
+  tur:{name:'Chinook',col:['#56653a','#647449','#46532f'],sc:1.25,need:0,mod:{rate:.6,pull:.65,slowPull:.6,turnRpm:.556,hx:1.25}}},P0={...P};
 let HK='r22',HC=HELI.r22.col;try{HK=localStorage.getItem('auto-heli')||'r22'}catch{}
 const useHeli=k=>{const was=HK;HK=HELI[k]?k:'r22';HC=HELI[HK].col;Object.assign(P,P0);for(const[a,m]of Object.entries(HELI[HK].mod))P[a]=P0[a]*m;if(was!=HK||!$('tach'))gauges();try{localStorage.setItem('auto-heli',HK)}catch{}};
 useHeli(HK);
