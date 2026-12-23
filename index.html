@@ -86,7 +86,7 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 .kdb{position:sticky;bottom:-18px;padding:10px 0;background:#1b1f24;display:flex;justify-content:space-between;gap:10px;margin-top:6px}.kdb button{min-height:44px;padding:0 18px;border-radius:9px;background:#ffffff1f;color:#fff;font-weight:700}#kdx{background:var(--red)}
 @media(max-width:480px){#kds label:not(.t){grid-template-columns:1fr 40% 46px}}
 /* buttons */
-#es{position:relative;min-height:36px;padding:0 14px;border-radius:8px;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;background:linear-gradient(90deg,var(--yel) var(--p,0%),#2a2e35d9 var(--p,0%));touch-action:none;-webkit-user-select:none}
+#es .kb{font-size:11px;opacity:.85}@media(hover:hover) and (pointer:fine){#es .kb{display:block}}#es{position:relative;min-height:36px;padding:5px 11px;line-height:1.1;text-align:center;border-radius:8px;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;background:linear-gradient(90deg,var(--yel) var(--p,0%),#2a2e35d9 var(--p,0%));touch-action:none;-webkit-user-select:none}
 #es::after{content:'';position:absolute;inset:-6px}#es.dead{color:#8d939c;text-shadow:none}#es.run{background:#39a35f}
 #fr,#tn{touch-action:none;border-radius:50%;font-weight:700;line-height:1;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff}
 #fr{width:50px;height:50px;background:#3a3f47e6;font-size:14px;box-shadow:0 3px 0 #15171a}#fr b{font-size:14px;color:var(--yel)}#fr:disabled{opacity:.45}
@@ -100,7 +100,7 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 </style>
 <div id="tlc" class="cnr"><div id="tachbox"></div><div id="lp"><i id="l0">Low RPM</i><i id="l1">Oil</i><i id="l2">Alt</i></div></div>
 <div id="trc" class="cnr"><div id="g2"></div></div>
-<div id="blc" class="cnr"><button id="es">Start<span class="kb" id="kStart"></span></button>
+<div id="blc" class="cnr"><button id="es" aria-label="Engine restart">Engine<br>Restart<span class="kb" id="kStart"></span></button>
 <div data-k="col" id="kl" role="slider" tabindex="0" aria-label="Collective" aria-valuemin="0" aria-valuemax="100"><b id="cp">55%</b><div class="trk"><i id="lv"></i></div><small>Collective<span class="kb"><br><span id="kCol"></span></span></small></div></div>
 <div id="brc" class="cnr"><div class="btns"><button id="fr" aria-label="Fire pistol">Fire<b id="am">6</b><span class="kb" id="kFire"></span></button><button id="tn" aria-label="Turn 180 degrees">180<span class="kb" id="kTurn"></span></button></div>
 <div data-k="cyc" id="kc" role="slider" tabindex="0" aria-label="Cyclic, aft to forward" aria-valuemin="-100" aria-valuemax="100"><div class="lab"><span><u id="cL">Aft</u><span class="kb" id="kL"></span></span><span>Cyclic<span class="kb" id="kC"></span></span><span><span class="kb" id="kR"></span><u id="cR">Fwd</u></span></div><div class="trk"><i id="st"></i></div></div></div>
@@ -286,7 +286,7 @@ function step(h,L,inp,d){
 </script>
 <script>
 {
-const ACTS=[['up','Collective up'],['dn','Collective down'],['lt','Cyclic left'],['rt','Cyclic right'],['ctr','Center cyclic'],['turn','180 turn'],['fire','Fire pistol'],['start','Start engine (hold)'],['pause','Pause']],HOLD=['up','dn','lt','rt'],
+const ACTS=[['up','Collective up'],['dn','Collective down'],['lt','Cyclic left'],['rt','Cyclic right'],['ctr','Center cyclic'],['turn','180 turn'],['fire','Fire pistol'],['start','Engine restart (hold)'],['pause','Pause']],HOLD=['up','dn','lt','rt'],
  KDEF={up:['KeyW','ArrowUp'],dn:['KeyS','ArrowDown'],lt:['KeyA','ArrowLeft'],rt:['KeyD','ArrowRight'],ctr:['KeyC',''],turn:['Space',''],fire:['KeyF',''],start:['ShiftLeft','ShiftRight'],pause:['KeyP','']};
 let KB=structuredClone(KDEF);try{const q=JSON.parse(localStorage.getItem('auto-keys'));for(const k in KDEF)if(Array.isArray(q?.[k]))KB[k]=[0,1].map(i=>typeof q[k][i]=='string'?q[k][i]:'')}catch{}
 // Settings: 1 is the normal feel. Drags apply to touch and mouse.
@@ -295,7 +295,7 @@ try{const q=JSON.parse(localStorage.getItem('auto-set'));for(const k in SDEF)if(
 const mfly=()=>kb&&!!SET.mfly,mA=()=>mfly()?'move the mouse '+(SET.crev?'right':'left'):'hold '+K('lt'),feel=v=>v*(1-SET.soft)+v**3*SET.soft,LD=()=>SET.lrev?'up':'down',LU=()=>SET.lrev?'down':'up',CL=()=>SET.crev?'right':'left'; // soft: gentler near center, full throw unchanged
 const KN={Mouse0:'L Click',Mouse1:'Mid Click',Mouse2:'R Click',Mouse3:'Mouse 4',Mouse4:'Mouse 5',WheelUp:'Wheel ↑',WheelDown:'Wheel ↓',Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'L Shift',ShiftRight:'R Shift',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`',PageUp:'PgUp',PageDown:'PgDn',Insert:'Ins',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'},
  kn=c=>KN[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num '),names=a=>KB[a].includes('ShiftLeft')&&KB[a].includes('ShiftRight')?['Shift']:KB[a].filter(Boolean).map(kn),
- K=a=>names(a)[0]||{turn:'the 180 button',fire:'the Fire button',start:'the Start button'}[a]||'the '+(a=='up'||a=='dn'?'collective':'cyclic')+' slider',actOf=c=>{for(const a in KB)if(c&&KB[a].includes(c))return a},held=a=>KB[a].some(c=>c&&keys.has(c));
+ K=a=>names(a)[0]||{turn:'the 180 button',fire:'the Fire button',start:'the Engine restart button'}[a]||'the '+(a=='up'||a=='dn'?'collective':'cyclic')+' slider',actOf=c=>{for(const a in KB)if(c&&KB[a].includes(c))return a},held=a=>KB[a].some(c=>c&&keys.has(c));
 const ptr=new Map();const kb=matchMedia('(hover:hover) and (pointer:fine)').matches;let got=0,stick=0,noseDir=1,ax=.27,aim=null,tilt=false,tiltZero=null;
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
 let cardT=0,inset=0,Hv=0,W=0,H=0,S=1,S0=1,zm=1,stopT=0,landT=-9,h=newHeli(),L=makeLevel(1,7),mode='title',lvl=1,total=0,landed=0,fails=0,best=0,inp={col:.55,cyc:0},last=0,acc=0,bits=[],sound=true,rot=0,endT=-1,clock=0;
@@ -418,7 +418,7 @@ const MISTXT={field:'an open field, with more in the way',hospital:'a hospital r
 const nextText=n=>n==1?'Next, level 2 brings in the 180: fly out, turn at the sign, and come back to the pad.':n==2?'Next, level 3: two 180s, storm clouds, wind and traffic.':`Next, level ${n+1}: ${MISTXT[misFor(n+1)]}.`;
 let resume=null; // where you left off when you went to the main menu mid-game
 // Controls menu: pick a slot, press a key. A key already in use moves to the new action.
-function keyLabels(){const j=a=>names(a).join(' ');$('kStart').textContent=j('start')?' (hold '+K('start')+')':'';$('kCol').textContent=[j('up'),j('dn')].filter(Boolean).join(' / ');$('kFire').textContent=names('fire')[0]||'';$('kTurn').textContent=names('turn')[0]||'';$('kL').textContent=j('lt')&&' '+j('lt');$('kR').textContent=j('rt')&&j('rt')+' ';$('kC').textContent=j('ctr')&&' ('+names('ctr')[0]+')'}
+function keyLabels(){const j=a=>names(a).join(' ');$('kStart').textContent=j('start')?'Hold '+K('start'):'';$('kCol').textContent=[j('up'),j('dn')].filter(Boolean).join(' / ');$('kFire').textContent=names('fire')[0]||'';$('kTurn').textContent=names('turn')[0]||'';$('kL').textContent=j('lt')&&' '+j('lt');$('kR').textContent=j('rt')&&j('rt')+' ';$('kC').textContent=j('ctr')&&' ('+names('ctr')[0]+')'}
 const SROWS=[['Sensitivity'],['ls','Collective, keys',.4,2.5,1],['cs','Cyclic, keys',.4,2.5,1],['ld','Collective, drag',.4,2.5],['cd','Cyclic, drag',.4,2.5],['ms','Cyclic, mouse',.4,2.5,1],['soft','Soft center','Gentler cyclic near the middle',0,1],
  ['Controls'],['mfly','Mouse flies the cyclic','Move it left and right, no button held'],['spring','Cyclic springs back','Returns to center when you let go'],['lrev','Reverse collective drag'],['crev',kb?'Reverse cyclic mouse and drag':'Reverse cyclic drag'],['Sound and view'],['vol','Volume',0,1],['wind','Wind volume',0,1],['shake','Camera shake'],['streak','Air streaks and vapor']];
 function setRows(){const F=document.createDocumentFragment(),E=t=>document.createElement(t);for(const [k,n,...q] of SROWS){if(!n){const t=E('h3');t.textContent=k;F.append(t);continue}
@@ -435,7 +435,7 @@ addEventListener('keydown',e=>{if(!$('kd').open||!slot)return;e.preventDefault()
 function bindSlot(c){const [a,i]=slot;
   if(c=='Backspace'||c=='Delete'){slot=null;setKey(a,i,'')}
   else if(!c||/^(Control|Alt|Meta|OS|CapsLock|Tab|Context|F\d|.*Enter$|Fn|Audio|Media|Browser|Launch)/.test(c)){kMsg('That key is used by the browser or the menus. Try another one.',1);return}
-  else if(a=='start'&&/^Wheel/.test(c)){kMsg('Start engine has to be held down, so the wheel won\'t work for it.',1);return}
+  else if(a=='start'&&/^Wheel/.test(c)){kMsg('Engine restart has to be held down, so the wheel won\'t work for it.',1);return}
   else{slot=null;boundAt=performance.now();setKey(a,i,c)}
   keyRows();$('kdl').querySelector(`[data-s="${a+i}"]`).focus()}
 addEventListener('keyup',e=>{if($('kd').open&&e.code=='Space'&&performance.now()-boundAt<600)e.preventDefault()},true);let boundAt=-1e9; // Space just bound: letting go must not click the focused slot
@@ -464,7 +464,7 @@ const LES={0:[
   {go:()=>inp.turn||h.turn>0,m:()=>(kb?'Press '+K('turn'):'Tap 180')+' to turn around. Add collective as the RPM climbs.'},
   {when:()=>!h.turn&&h.dir!=L.dir0,go:()=>inp.turn||h.turn>0,m:()=>'Now turn back toward the pad: '+(kb?K('turn'):'180')+' again, with a little collective for the RPM. Pressing it mid-turn cancels the turn.'},
   {when:()=>!h.turn&&h.dir==L.dir0,ok:1,m:()=>'Air restart. You get one per run, and the engine only runs for a few seconds before it quits again.'},
-  {until:()=>h.pow,max:20,m:()=>(kb?'Hold '+K('start'):'Hold the Start button')+' until the engine catches.'},
+  {until:()=>h.pow,max:20,m:()=>(kb?'Hold '+K('start'):'Hold the Engine restart button')+' until the engine catches.'},
   {until:()=>!h.pow,max:12,m:()=>'Engine running. Raise the collective to climb while you have power.'},
   {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'It quit again. Enter the auto: collective full down and aft cyclic. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${CL()} on the right.`)},
   {show:5,m:()=>`Glide at ${P.bandLo} to ${P.bandHi} knots toward the H.`+' Rings are worth 25 points, stars 100.'},
@@ -647,7 +647,7 @@ function tip(){
   const ts=(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<290&&(q.x-h.x)*h.dir>-200&&Math.abs(q.y-h.y)<300);
   if(ts)return kb?'Turn 180 now: '+K('turn'):'Turn 180 now';
   if(st<820)return kb?'Storm ahead! '+K('turn')+' to turn':'Storm ahead! Tap 180';
-  if(!h.starts&&ft>7&&ft<10&&h.y>600)return kb?`Hold ${K('start')} to restart the engine`:'Hold Start for an air restart';
+  if(!h.starts&&ft>7&&ft<10&&h.y>600)return kb?`Hold ${K('start')} to restart the engine`:'Hold Engine restart to relight';
   const g=Math.abs(h.vx*h.f-L.wind),to=(L.padC-h.x)*h.dir;
   const hp=h.y-deckY(L,h.t),up=L.padH>0,edge=to-len2(),dk=L.mis=='hospital'?'roof':'deck';
   if(hp<260&&to>-len2()&&to<620){ // landing cues: flare 50-80 ft above the pad down to about 30 kt, level, pull at about 25 ft. A raised pad: flare at its edge.
