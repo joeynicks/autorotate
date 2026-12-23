@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Autorotate!</title>
-<meta name="claude:search" content="A one-screen arcade game, Flappy Bird style, about landing a helicopter after engine failure. The player raises and lowers a collective lever with the left thumb and moves a fore and aft cyclic stick with the right to manage rotor RPM, airspeed and descent past towers, balloons and birds, then flares and lands on a pad. Illustrated side-scrolling scenery with a round-gauge instrument panel. Also: helicopter autorotation game, flight arcade game.">
+<meta name="claude:search" content="A one-screen arcade game, Flappy Bird style, about landing a helicopter after engine failure. The player raises and lowers a collective lever with the left thumb and moves a fore and aft cyclic stick with the right to manage rotor RPM, airspeed and descent past towers, balloons and birds, then flares and lands on a pad. Illustrated scenery, round gauges, and an Inspect screen to turn and zoom 3D models of the R22, R44 and Chinook. Also: helicopter autorotation game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&display=swap">
 <style>
 :root{color-scheme:dark;--dash:#23262b;--dash2:#15171a;--ink:#f6f1e4;--red:#e5402a;--yel:#ffc93c}
@@ -25,8 +25,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margin:0}
 #card p{margin:0;max-width:34ch;font-size:19px}
 #hsel{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#hsel button{background:#ffffff1f;color:#fff;border:2px solid transparent;border-radius:18px;padding:5px 12px;font-size:15px;font-weight:600}#hsel button.on{border-color:var(--yel)}#hsel button:disabled{opacity:.5}
-#dly,#home{background:none;color:#fff;text-decoration:underline;font-size:16px;font-weight:600;padding:2px 8px}#dly[hidden],#home[hidden],#hsel[hidden]{display:none}
-@media(orientation:landscape) and (max-height:540px){#hsel button{padding:3px 10px;font-size:13px}#dly,#home{font-size:14px}}@media(min-width:561px){#card p{max-width:min(62ch,100%)}}
+#lnk{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center}#dly,#ins,#home{background:none;color:#fff;text-decoration:underline;font-size:16px;font-weight:600;padding:2px 8px}#dly[hidden],#ins[hidden],#home[hidden],#hsel[hidden]{display:none}
+@media(orientation:landscape) and (max-height:540px){#hsel button{padding:3px 10px;font-size:13px}#dly,#ins,#home{font-size:14px}}@media(min-width:561px){#card p{max-width:min(62ch,100%)}}
 #go{background:var(--red);padding:12px 34px;border-radius:10px;font-size:24px;font-weight:700;min-height:52px;box-shadow:0 4px 0 #8d1f10}
 #best{color:var(--yel)}
 #alt{background:#ffffff26;padding:8px 22px;border-radius:10px;font-size:18px;font-weight:600;color:#fff}#alt[hidden]{display:none}
@@ -39,7 +39,7 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 <div id="stage"><canvas id="cv" aria-label="Game view"></canvas>
 <div id="top"><div><b id="score">0</b><span id="info">Level 1</span></div><button id="sk" aria-label="Skip tutorial" hidden>Skip tutorial</button><button id="tl" aria-pressed="false" hidden>Tilt</button><button id="snd" aria-label="Sound on or off">Snd</button><button id="pz" aria-label="Pause">II</button></div>
 <div id="tip" role="status"></div><div id="les" role="status" hidden><p id="lm"></p><button id="lok">Got it</button></div>
-<div id="card" class="t"><h1 id="ttl">Autorotate!</h1><p id="msg">The engine quits and it's up to you to get her down on the pad. Start with the tutorial, or skip straight to level 1.</p><p id="best"></p><button id="go">Tutorial</button><button id="alt">Skip tutorial</button><div id="hsel" role="group" aria-label="Helicopter"></div><button id="dly">Daily challenge</button><button id="home" hidden>Main menu</button></div></div>
+<div id="card" class="t"><h1 id="ttl">Autorotate!</h1><p id="msg">The engine quits and it's up to you to get her down on the pad. Start with the tutorial, or skip straight to level 1.</p><p id="best"></p><button id="go">Tutorial</button><button id="alt">Skip tutorial</button><div id="hsel" role="group" aria-label="Helicopter"></div><div id="lnk"><button id="ins">Inspect helicopter</button><button id="dly">Daily challenge</button></div><button id="home" hidden>Main menu</button></div></div>
 <style>
 /* Four corners, nothing in the middle.
    Top-left: rotor/engine tach and warnings. Top-right: airspeed and VSI (under the round buttons).
@@ -357,7 +357,7 @@ function tick(){if(!ac||!sound)return;const t=ac.currentTime,sr=ac.sampleRate,n=
 function sfx(f,t=.18,type='triangle',to=f){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(to,ac.currentTime+t);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
 
 // flow
-function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
+function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('ins').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
 function begin(){clearTimeout(cardT);an1=1;ammo=6;banked=0;reloadAt=total+RELOAD;rk=[];lastShot=-9;$('am').textContent=ammo;$('fr').disabled=false;useHeli(HK);L=daily?makeLevel(5,daily.seed,daily.mis):makeLevel(lvl,(Math.random()*1e9)|0);if(!daily&&lvl>0&&fails>=2)L.o=L.o.filter(o=>o.h!=null||Math.random()>.3); // third try: quietly a little clearer
   h=newHeli(L);bits=[];inp={col:.55,cyc:0};stick=0;lastSf=h.f<0?-1:1;ptr.clear();tiltZero=null;aim=null;got=0;ax=.5-.22*h.f;mode='fly';$('card').hidden=true;les=null;document.activeElement?.blur();hud()}
 function hud(){hud0();placeMap()}
@@ -383,7 +383,7 @@ const starTotal=()=>Object.values(STARS).reduce((a,b)=>a+b,0);
 const MISTXT={field:'an open field, with more in the way',hospital:'a hospital rooftop. Cross the edge about 60 feet above the roof and flare there',confined:'a confined area with tall trees on both sides, so come in steep',rig:'an oil rig. Water all around, so the deck is the only place to land',ship:'a ship\'s deck that heaves up and down, with the bridge at the far end'};
 const nextText=n=>n==1?'Next, level 2 brings in the 180: fly out, turn at the sign, and come back to the pad.':n==2?'Next, level 3: two 180s, storm clouds, wind and traffic.':`Next, level ${n+1}: ${MISTXT[misFor(n+1)]}.`;
 let resume=null; // where you left off when you went to the main menu mid-game
-function titleCard(){$('go').textContent=resume?'Continue level '+resume.lvl:tutDone?'Fly level 1':'Tutorial';$('alt').hidden=false;$('alt').textContent=resume?'Start over':tutDone?'Tutorial':'Skip tutorial';$('hsel').hidden=$('dly').hidden=false;heliPicker()}
+function titleCard(){$('go').textContent=resume?'Continue level '+resume.lvl:tutDone?'Fly level 1':'Tutorial';$('alt').hidden=false;$('alt').textContent=resume?'Start over':tutDone?'Tutorial':'Skip tutorial';$('hsel').hidden=$('ins').hidden=$('dly').hidden=false;heliPicker()}
 $('go').onclick=()=>{audio();if(clock-endT<.35)return;if(mode=='pause'){mode='fly';$('card').hidden=true;return}
   if(daily){total=0;begin();return}
   if(mode=='title'&&resume){({lvl,total,fails}=resume);landed=0;resume=null;begin();return}
@@ -1026,7 +1026,11 @@ function strip(){ // approach profile, top centre
   circ(Math.max(x0,sx(h.x)),sy(h.y),4,'#ffc93c');
 }
 let tipNow='';
+let inspecting=false; // while the Inspect screen (inspect.js) is up, the game behind it rests
+$('ins').onclick=()=>{const go=()=>{inspecting=true;Inspect.open(HK,{onClose:()=>{inspecting=false;heliPicker()},onPick:k=>useHeli(k)})};if(window.Inspect)return go();
+  const b=$('ins'),q=document.createElement('script');b.textContent='Opening…';q.src='inspect.js';q.onload=()=>{b.textContent='Inspect helicopter';go()};q.onerror=()=>{q.remove();b.textContent="Couldn't open. Tap to try again"};document.head.append(q)};
 function frame(t){
+  if(inspecting){last=t;requestAnimationFrame(frame);return}
   const d=Math.min(.05,(t-last)/1000||0);last=t;clock+=d;rot+=d*(mode=='crash'||mode=='pause'?0:32*h.r**1.5);
   if(mode=='fly'){rockets(d);reloadCheck();
     const a=h.agl??999;if(a<55&&Math.random()<d*45*(1-a/55)*h.r){const fl=gnd(L,h.x,h.t),sd=Math.random()<.5?-1:1,wet=L.water&&!onPad(L,h.x); // rotor wash: dust off the ground, spray off the water
