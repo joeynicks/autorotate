@@ -25,8 +25,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margin:0}
 #card p{margin:0;max-width:34ch;font-size:19px}
 #hsel{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#hsel button{background:#ffffff1f;color:#fff;border:2px solid transparent;border-radius:18px;padding:5px 12px;font-size:15px;font-weight:600}#hsel button.on{border-color:var(--yel)}#hsel button:disabled{opacity:.5}
-#lnk{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center}#dly,#ins,#home{background:none;color:#fff;text-decoration:underline;font-size:16px;font-weight:600;padding:2px 8px}#dly[hidden],#ins[hidden],#home[hidden],#hsel[hidden]{display:none}
-@media(orientation:landscape) and (max-height:540px){#hsel button{padding:3px 10px;font-size:13px}#dly,#ins,#home{font-size:14px}}@media(min-width:561px){#card p{max-width:min(62ch,100%)}}
+#lnk{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center}#dly,#ins,#kbm,#home{background:none;color:#fff;text-decoration:underline;font-size:16px;font-weight:600;padding:2px 8px}#dly[hidden],#ins[hidden],#kbm[hidden],#home[hidden],#hsel[hidden]{display:none}
+@media(orientation:landscape) and (max-height:540px){#hsel button{padding:3px 10px;font-size:13px}#dly,#ins,#kbm,#home{font-size:14px}}@media(min-width:561px){#card p{max-width:min(62ch,100%)}}
 #go{background:var(--red);padding:12px 34px;border-radius:10px;font-size:24px;font-weight:700;min-height:52px;box-shadow:0 4px 0 #8d1f10}
 #best{color:var(--yel)}
 #alt{background:#ffffff26;padding:8px 22px;border-radius:10px;font-size:18px;font-weight:600;color:#fff}#alt[hidden]{display:none}
@@ -39,7 +39,7 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 <div id="stage"><canvas id="cv" aria-label="Game view"></canvas>
 <div id="top"><div><b id="score">0</b><span id="info">Level 1</span></div><button id="sk" aria-label="Skip tutorial" hidden>Skip tutorial</button><button id="tl" aria-pressed="false" hidden>Tilt</button><button id="snd" aria-label="Sound on or off">Snd</button><button id="pz" aria-label="Pause">II</button></div>
 <div id="tip" role="status"></div><div id="les" role="status" hidden><p id="lm"></p><button id="lok">Got it</button></div>
-<div id="card" class="t"><h1 id="ttl">Autorotate!</h1><p id="msg">The engine quits and it's up to you to get her down on the pad. Start with the tutorial, or skip straight to level 1.</p><p id="best"></p><button id="go">Tutorial</button><button id="alt">Skip tutorial</button><div id="hsel" role="group" aria-label="Helicopter"></div><div id="lnk"><button id="ins">Inspect helicopter</button><button id="dly">Daily challenge</button></div><button id="home" hidden>Main menu</button></div></div>
+<div id="card" class="t"><h1 id="ttl">Autorotate!</h1><p id="msg">The engine quits and it's up to you to get her down on the pad. Start with the tutorial, or skip straight to level 1.</p><p id="best"></p><button id="go">Tutorial</button><button id="alt">Skip tutorial</button><div id="hsel" role="group" aria-label="Helicopter"></div><div id="lnk"><button id="ins">Inspect helicopter</button><button id="dly">Daily challenge</button><button id="kbm">Settings</button></div><button id="home" hidden>Main menu</button></div></div>
 <style>
 /* Four corners, nothing in the middle.
    Top-left: rotor/engine tach and warnings. Top-right: airspeed and VSI (under the round buttons).
@@ -75,6 +75,16 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 #kc .lab{position:absolute;left:4px;right:4px;top:0;display:flex;justify-content:space-between;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}
 #kc u{text-decoration:none}#kl.on #lv,#kc.on #st{box-shadow:0 0 0 3px var(--yel),0 2px 4px #000a}
 .kb{display:none}@media(hover:hover) and (pointer:fine){.kb{display:inline}}
+/* key bindings */
+#kd{border:0;border-radius:14px;background:#1b1f24;color:#fff;padding:18px 20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;font-size:17px}#kd::backdrop{background:#0b1218b0}
+#kd h2{font:italic 800 32px/1 "Barlow Condensed",sans-serif;margin:0 0 6px}#kdm{margin:0 0 10px;min-height:2.5em;line-height:1.25;color:#cfd6dc}#kdm.w{color:var(--yel)}
+#kdl>div{display:grid;grid-template-columns:1fr 96px 96px;gap:6px;align-items:center;padding:3px 0;border-top:1px solid #ffffff1a}
+#kdl button{min-height:36px;border-radius:7px;background:#ffffff1f;color:#fff;font-weight:700;padding:0 6px}#kdl button.none{color:#ffffff99;font-weight:500}#kdl button.on{background:var(--yel);color:#15171a}#kdl button:hover:not(.on){background:#ffffff33}
+#kd h3{font:700 19px/1.2 "Barlow Condensed",sans-serif;color:var(--yel);margin:14px 0 4px}#kdg section>h3:first-child{margin-top:4px}
+#kds label{display:grid;grid-template-columns:1fr 44%  48px;gap:8px;align-items:center;min-height:38px;border-top:1px solid #ffffff1a}#kds label.t{grid-template-columns:1fr auto}#kds input{accent-color:var(--yel);width:100%;height:30px;margin:0}#kds label.t input{width:24px;height:24px}#kds output{text-align:right;font-variant-numeric:tabular-nums}#kds small{display:block;color:#aeb7be;font-size:14px;line-height:1.15}
+#kd:not(.keys) #kdk{display:none}@media(min-width:900px){#kd.keys{width:880px}#kd.keys #kdg{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}}
+.kdb{position:sticky;bottom:-18px;padding:10px 0;background:#1b1f24;display:flex;justify-content:space-between;gap:10px;margin-top:6px}.kdb button{min-height:44px;padding:0 18px;border-radius:9px;background:#ffffff1f;color:#fff;font-weight:700}#kdx{background:var(--red)}
+@media(max-width:480px){#kds label:not(.t){grid-template-columns:1fr 40% 46px}}
 /* buttons */
 #es{position:relative;min-height:36px;padding:0 14px;border-radius:8px;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;background:linear-gradient(90deg,var(--yel) var(--p,0%),#2a2e35d9 var(--p,0%));touch-action:none;-webkit-user-select:none}
 #es::after{content:'';position:absolute;inset:-6px}#es.dead{color:#8d939c;text-shadow:none}#es.run{background:#39a35f}
@@ -90,11 +100,12 @@ h1{font:italic 800 clamp(44px,13vw,76px)/.95 "Barlow Condensed",sans-serif;margi
 </style>
 <div id="tlc" class="cnr"><div id="tachbox"></div><div id="lp"><i id="l0">Low RPM</i><i id="l1">Oil</i><i id="l2">Alt</i></div></div>
 <div id="trc" class="cnr"><div id="g2"></div></div>
-<div id="blc" class="cnr"><button id="es">Start<span class="kb"> (hold Shift)</span></button>
-<div data-k="col" id="kl" role="slider" tabindex="0" aria-label="Collective" aria-valuemin="0" aria-valuemax="100"><b id="cp">55%</b><div class="trk"><i id="lv"></i></div><small>Collective<span class="kb"><br>W ↑ / S ↓</span></small></div></div>
-<div id="brc" class="cnr"><div class="btns"><button id="fr" aria-label="Fire pistol">Fire<b id="am">6</b><span class="kb">F</span></button><button id="tn" aria-label="Turn 180 degrees">180<span class="kb">Space</span></button></div>
-<div data-k="cyc" id="kc" role="slider" tabindex="0" aria-label="Cyclic, aft to forward" aria-valuemin="-100" aria-valuemax="100"><div class="lab"><span><u id="cL">Aft</u><span class="kb"> A ←</span></span><span>Cyclic<span class="kb"> (C)</span></span><span><span class="kb">D → </span><u id="cR">Fwd</u></span></div><div class="trk"><i id="st"></i></div></div></div>
+<div id="blc" class="cnr"><button id="es">Start<span class="kb" id="kStart"></span></button>
+<div data-k="col" id="kl" role="slider" tabindex="0" aria-label="Collective" aria-valuemin="0" aria-valuemax="100"><b id="cp">55%</b><div class="trk"><i id="lv"></i></div><small>Collective<span class="kb"><br><span id="kCol"></span></span></small></div></div>
+<div id="brc" class="cnr"><div class="btns"><button id="fr" aria-label="Fire pistol">Fire<b id="am">6</b><span class="kb" id="kFire"></span></button><button id="tn" aria-label="Turn 180 degrees">180<span class="kb" id="kTurn"></span></button></div>
+<div data-k="cyc" id="kc" role="slider" tabindex="0" aria-label="Cyclic, aft to forward" aria-valuemin="-100" aria-valuemax="100"><div class="lab"><span><u id="cL">Aft</u><span class="kb" id="kL"></span></span><span>Cyclic<span class="kb" id="kC"></span></span><span><span class="kb" id="kR"></span><u id="cR">Fwd</u></span></div><div class="trk"><i id="st"></i></div></div></div>
 </div>
+<dialog id="kd" aria-labelledby="kdt"><h2 id="kdt">Settings</h2><div id="kdg"><section id="kds"></section><section id="kdk"><h3>Keys and mouse</h3><p id="kdm" role="status"></p><div id="kdl"></div></section></div><div class="kdb"><button id="kdr">Reset all</button><button id="kdx">Done</button></div></dialog>
 <script id="sim">
 // ---------- Flight model. Distances are roughly feet, speeds feet/second. Tune here. ----------
 const P={hardFpm:1200,maxKt:42, // touchdown limits: descent rate and ground speed
@@ -275,6 +286,16 @@ function step(h,L,inp,d){
 </script>
 <script>
 {
+const ACTS=[['up','Collective up'],['dn','Collective down'],['lt','Cyclic left'],['rt','Cyclic right'],['ctr','Center cyclic'],['turn','180 turn'],['fire','Fire pistol'],['start','Start engine (hold)'],['pause','Pause']],HOLD=['up','dn','lt','rt'],
+ KDEF={up:['KeyW','ArrowUp'],dn:['KeyS','ArrowDown'],lt:['KeyA','ArrowLeft'],rt:['KeyD','ArrowRight'],ctr:['KeyC',''],turn:['Space',''],fire:['KeyF',''],start:['ShiftLeft','ShiftRight'],pause:['KeyP','']};
+let KB=structuredClone(KDEF);try{const q=JSON.parse(localStorage.getItem('auto-keys'));for(const k in KDEF)if(Array.isArray(q?.[k]))KB[k]=[0,1].map(i=>typeof q[k][i]=='string'?q[k][i]:'')}catch{}
+// Settings: 1 is the normal feel. Drags apply to touch and mouse.
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,SDEF={ls:1,cs:1,ld:1,cd:1,ms:1,mfly:0,soft:0,spring:0,lrev:0,crev:0,vol:1,wind:1,shake:+!still,streak:+!still};let SET={...SDEF};
+try{const q=JSON.parse(localStorage.getItem('auto-set'));for(const k in SDEF)if(typeof q?.[k]=='number'&&q[k]>=0&&q[k]<=2.5)SET[k]=q[k]}catch{}
+const mfly=()=>kb&&!!SET.mfly,mA=()=>mfly()?'move the mouse '+(SET.crev?'right':'left'):'hold '+K('lt'),feel=v=>v*(1-SET.soft)+v**3*SET.soft,LD=()=>SET.lrev?'up':'down',LU=()=>SET.lrev?'down':'up',CL=()=>SET.crev?'right':'left'; // soft: gentler near center, full throw unchanged
+const KN={Mouse0:'L Click',Mouse1:'Mid Click',Mouse2:'R Click',Mouse3:'Mouse 4',Mouse4:'Mouse 5',WheelUp:'Wheel ↑',WheelDown:'Wheel ↓',Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'L Shift',ShiftRight:'R Shift',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backquote:'`',PageUp:'PgUp',PageDown:'PgDn',Insert:'Ins',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'},
+ kn=c=>KN[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num '),names=a=>KB[a].includes('ShiftLeft')&&KB[a].includes('ShiftRight')?['Shift']:KB[a].filter(Boolean).map(kn),
+ K=a=>names(a)[0]||{turn:'the 180 button',fire:'the Fire button',start:'the Start button'}[a]||'the '+(a=='up'||a=='dn'?'collective':'cyclic')+' slider',actOf=c=>{for(const a in KB)if(c&&KB[a].includes(c))return a},held=a=>KB[a].some(c=>c&&keys.has(c));
 const ptr=new Map();const kb=matchMedia('(hover:hover) and (pointer:fine)').matches;let got=0,stick=0,noseDir=1,ax=.27,aim=null,tilt=false,tiltZero=null;
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
 let cardT=0,inset=0,Hv=0,W=0,H=0,S=1,S0=1,zm=1,stopT=0,landT=-9,h=newHeli(),L=makeLevel(1,7),mode='title',lvl=1,total=0,landed=0,fails=0,best=0,inp={col:.55,cyc:0},last=0,acc=0,bits=[],sound=true,rot=0,endT=-1,clock=0;
@@ -327,17 +348,17 @@ function controls(){const nf=h.f<0?-1:1;if(nf!=noseDir){noseDir=nf;$('cL').textC
   const u=[...ptr.values()].map(x=>x.k);$('kl').classList.toggle('on',u.includes('col'));$('kc').classList.toggle('on',u.includes('cyc'))}
 
 // sound
-let aw,ag2,ac,stw,sg,NB,an1=1,lastMix=0,tickT=0,tm,tn=[],rot2,rg2,horn,hg,rotor,rg,whine,wg,eng,eg;
+let out,aw,ag2,ac,stw,sg,NB,an1=1,lastMix=0,tickT=0,tm,tn=[],rot2,rg2,horn,hg,rotor,rg,whine,wg,eng,eg;
 // Rotor: a loop of blade swishes whose playback rate follows RPM, so beat and pitch rise and fall together.
-function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();
+function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=SET.vol;out.connect(ac.destination);
  const osc=(type,f,out)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=0;o.connect(g).connect(out);o.start();return[o,g]},
- filt=(type,f,q)=>{const n=ac.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;n.connect(ac.destination);return n};
- [horn,hg]=osc('square',620,ac.destination);[whine,wg]=osc('triangle',400,ac.destination);[eng,eg]=osc('sawtooth',88,filt('lowpass',900,.7));
+ filt=(type,f,q)=>{const n=ac.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;n.connect(out);return n};
+ [horn,hg]=osc('square',620,out);[whine,wg]=osc('triangle',400,out);[eng,eg]=osc('sawtooth',88,filt('lowpass',900,.7));
  const sr=ac.sampleRate,N=12,b=ac.createBuffer(1,sr,sr),q=b.getChannelData(0);let lp=0;
  for(let i=0;i<sr;i++){const p=i/sr*N%1,blade=Math.floor(i/sr*N)%2?.82:1,env=Math.min(1,p/.06)*Math.exp(-p*5.5);lp+=((Math.random()*2-1)-lp)*.22;q[i]=blade*env*(lp*1.5+.45*Math.sin(2*Math.PI*150*p/N*(1-.35*p)))}
  // Turbine, built to the spectrum of a real AStar B2 start and run-up: a loud howl near 300 Hz, tones that climb with the spool, a little roar and a faint whine.
  {const nb=ac.createBuffer(1,sr*2,sr),d=nb.getChannelData(0);for(let i=0;i<sr*2;i++)d[i]=Math.random()*2-1;NB=nb;const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;ns.start();
-  tm=ac.createGain();tm.gain.value=0;tm.connect(ac.destination);
+  tm=ac.createGain();tm.gain.value=0;tm.connect(out);
   const band=(type,f,q,g)=>{const n=ac.createBiquadFilter(),v=ac.createGain();n.type=type;n.frequency.value=f;n.Q.value=q;v.gain.value=g;ns.connect(n).connect(v).connect(tm);return n};
   tn=[[band('bandpass',237,9,1.5),237,306]];band('lowpass',650,.4,.1);
   for(const [lo,hi,g] of [[237,306,.16],[445,560,.2],[665,1080,.11],[900,1450,.06],[4300,7900,.012]])for(const k of [1,1.0065]){const [o,v]=osc('sine',lo*k,tm);v.gain.value=g/2;tn.push([o,lo*k,hi*k])}} // each tone twice, a hair apart: two engines beating
@@ -345,7 +366,7 @@ function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webki
  {const n=sr*4,bb=ac.createBuffer(1,n,sr),d=bb.getChannelData(0);let a=0,c=0;for(let k=0;k<90;k++){const at=Math.round(k*n/90),v=(k%2?1:.5)*(.93+.07*Math.cos(k*2*Math.PI/6)),L=Math.round(sr*.085);for(let i=0;i<L;i++){const t=i/sr,w=Math.random()*2-1;a+=(w-a)*.16;c+=(a-c)*.16;d[(at+i)%n]+=v*Math.min(1,t/.003)*(1.5*c*Math.exp(-t*34)+.62*Math.sin(2*Math.PI*(62*t+1.6*(1-Math.exp(-t*60))))*Math.exp(-t*42)+.5*a*Math.exp(-t*95))}}
   rot2=ac.createBufferSource();rot2.buffer=bb;rot2.loop=true;rg2=ac.createGain();rg2.gain.value=0;rot2.connect(rg2).connect(filt('lowpass',1800,.5));rot2.start()}
  {const n=sr*3,wb=ac.createBuffer(1,n,sr),d=wb.getChannelData(0);let a=0,b=0;for(let i=0;i<n;i++){a+=((Math.random()*2-1)-a)*.09;b+=(a-b)*.2;d[i]=b*5}for(let i=0;i<4000;i++){const k=i/4000;d[n-4000+i]=d[n-4000+i]*(1-k)+d[i]*k}
-  const ws=ac.createBufferSource();ws.buffer=wb;ws.loop=true;ws.loopStart=4000/sr;ws.loopEnd=3;aw=ac.createBiquadFilter();aw.type='lowpass';aw.frequency.value=200;aw.Q.value=.6;ag2=ac.createGain();ag2.gain.value=0;ws.connect(aw).connect(ag2).connect(ac.destination);ws.start()} // rushing air: low and soft, opening up with airspeed
+  const ws=ac.createBufferSource();ws.buffer=wb;ws.loop=true;ws.loopStart=4000/sr;ws.loopEnd=3;aw=ac.createBiquadFilter();aw.type='lowpass';aw.frequency.value=200;aw.Q.value=.6;ag2=ac.createGain();ag2.gain.value=0;ws.connect(aw).connect(ag2).connect(out);ws.start()} // rushing air: low and soft, opening up with airspeed
  [stw,sg]=osc('sawtooth',60,filt('lowpass',700,.8)); // electric starter whir
  rotor=ac.createBufferSource();rotor.buffer=b;rotor.loop=true;rg=ac.createGain();rg.gain.value=0;rotor.connect(rg).connect(filt('lowpass',2600,.5));rotor.start()}catch{ac=null}}
 function mix(){if(!ac)return;const t=ac.currentTime,S=(p,v,k=.04)=>p.setTargetAtTime(v,t,k),live=sound&&(mode=='fly'||mode=='down'||mode=='grass'),r=h.r,tb=HK=='tur';
@@ -360,16 +381,16 @@ function mix(){if(!ac)return;const t=ac.currentTime,S=(p,v,k=.04)=>p.setTargetAt
  {const v=live?cl(r*1.3,0,1)*(.5+h.col*.35+Math.max(0,h.cyc)*.25+(h.s||0)*.3):0;S(rg.gain,tb?0:v);S(rg2.gain,tb?v*.95:0)}
  S(whine.frequency,60+380*r**2.2);S(wg.gain,live?.016*r*r:0);
  if(tb)S(eg.gain,0,.02);else if(live&&h.crank>0){S(eng.frequency,h.starts?50+7*Math.sin(clock*13):46+14*h.crank,.02);if(h.starts&&h.crank>1&&Math.random()<.012)sfx(95,.14,'sawtooth',48);S(eg.gain,clock%.16<.09?.13:.02,.008)}else{const miss=h.pow?1:Math.random()<.5?.15:1.3;S(eng.frequency,20+68*h.eng/1.04,.02);S(eg.gain,live&&h.eng>.12?.1*Math.min(1,h.eng)*miss:0,.015)}
- {const q=cl((Math.abs(h.vx)*P.kt-30)/62,0,1.05);S(aw.frequency,150+950*q*q,.15);S(ag2.gain,live&&mode=='fly'?.34*q*q*(1+.18*Math.sin(clock*2.3)+.1*Math.sin(clock*5.1)):0,.12)}
+ {const q=cl((Math.abs(h.vx)*P.kt-30)/62,0,1.05);S(aw.frequency,150+950*q*q,.15);S(out.gain,SET.vol,.05);S(ag2.gain,live&&mode=='fly'?.34*SET.wind*q*q*(1+.18*Math.sin(clock*2.3)+.1*Math.sin(clock*5.1)):0,.12)}
  const os=h.r>P.osr;S(horn.frequency,os?1180:620,.01);S(hg.gain,sound&&mode=='fly'&&(h.horn||os&&clock%.2<.11)?.03:0,.01)}
-function whoomp(){if(!ac||!sound||!NB)return;const t=ac.currentTime,src=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=NB;lp.type='lowpass';lp.frequency.setValueAtTime(120,t);lp.frequency.linearRampToValueAtTime(420,t+.25);lp.frequency.exponentialRampToValueAtTime(150,t+1.1);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.55,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+1.2);src.connect(lp).connect(g).connect(ac.destination);src.start(t);src.stop(t+1.25)} // light-off
+function whoomp(){if(!ac||!sound||!NB)return;const t=ac.currentTime,src=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=NB;lp.type='lowpass';lp.frequency.setValueAtTime(120,t);lp.frequency.linearRampToValueAtTime(420,t+.25);lp.frequency.exponentialRampToValueAtTime(150,t+1.1);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.55,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+1.2);src.connect(lp).connect(g).connect(out);src.start(t);src.stop(t+1.25)} // light-off
 function tick(){if(!ac||!sound)return;const t=ac.currentTime,sr=ac.sampleRate,n=Math.floor(sr*.014),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0); // igniter: a sharp electric snap, a crackle of noise that dies in a few milliseconds
   for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.exp(-k*9)*(i<sr*.0015?1.6:1)*(Math.random()<.3?1.8:1)}
-  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),pk=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;hp.type='highpass';hp.frequency.value=2800;pk.type='peaking';pk.frequency.value=5200+Math.random()*900;pk.Q.value=3;pk.gain.value=10;g.gain.value=.32;src.connect(hp).connect(pk).connect(g).connect(ac.destination);src.start(t)}
-function sfx(f,t=.18,type='triangle',to=f){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(to,ac.currentTime+t);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}
+  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),pk=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;hp.type='highpass';hp.frequency.value=2800;pk.type='peaking';pk.frequency.value=5200+Math.random()*900;pk.Q.value=3;pk.gain.value=10;g.gain.value=.32;src.connect(hp).connect(pk).connect(g).connect(out);src.start(t)}
+function sfx(f,t=.18,type='triangle',to=f){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(to,ac.currentTime+t);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(out);o.start();o.stop(ac.currentTime+t)}
 
 // flow
-function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('ins').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
+function card(t,m,b,a){$('card').className='';$('hsel').hidden=$('ins').hidden=$('dly').hidden=true;$('home').hidden=mode=='title';$('kbm').hidden=mode!='pause';$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('alt').hidden=!a;$('alt').textContent=a||'';$('best').textContent=[best?'Best score '+best:'',starTotal()?'★ '+starTotal()+' stars':''].filter(Boolean).join('  ·  ');$('card').hidden=false}
 function begin(){clearTimeout(cardT);an1=1;ammo=6;banked=0;reloadAt=total+RELOAD;rk=[];lastShot=-9;$('am').textContent=ammo;$('fr').disabled=false;useHeli(HK);L=daily?makeLevel(5,daily.seed,daily.mis):makeLevel(lvl,(Math.random()*1e9)|0);if(!daily&&lvl>0&&fails>=2)L.o=L.o.filter(o=>o.h!=null||Math.random()>.3); // third try: quietly a little clearer
   h=newHeli(L);bits=[];inp={col:.55,cyc:0};stick=0;lastSf=h.f<0?-1:1;ptr.clear();tiltZero=null;aim=null;got=0;ax=.5-.22*h.f;mode='fly';$('card').hidden=true;les=null;document.activeElement?.blur();hud()}
 const tight=()=>W<700||Hv<460&&W<1000; // phones: a short status line, so the map keeps its place at the top
@@ -396,7 +417,31 @@ const starTotal=()=>Object.values(STARS).reduce((a,b)=>a+b,0);
 const MISTXT={field:'an open field, with more in the way',hospital:'a hospital rooftop. Cross the edge about 60 feet above the roof and flare there',confined:'a confined area with tall trees on both sides, so come in steep',rig:'an oil rig. Water all around, so the deck is the only place to land',ship:'a ship\'s deck that heaves up and down, with the bridge at the far end'};
 const nextText=n=>n==1?'Next, level 2 brings in the 180: fly out, turn at the sign, and come back to the pad.':n==2?'Next, level 3: two 180s, storm clouds, wind and traffic.':`Next, level ${n+1}: ${MISTXT[misFor(n+1)]}.`;
 let resume=null; // where you left off when you went to the main menu mid-game
-function titleCard(){$('go').textContent=resume?'Continue level '+resume.lvl:tutDone?'Fly level 1':'Tutorial';$('alt').hidden=false;$('alt').textContent=resume?'Start over':tutDone?'Tutorial':'Skip tutorial';$('hsel').hidden=$('ins').hidden=$('dly').hidden=false;heliPicker()}
+// Controls menu: pick a slot, press a key. A key already in use moves to the new action.
+function keyLabels(){const j=a=>names(a).join(' ');$('kStart').textContent=j('start')?' (hold '+K('start')+')':'';$('kCol').textContent=[j('up'),j('dn')].filter(Boolean).join(' / ');$('kFire').textContent=names('fire')[0]||'';$('kTurn').textContent=names('turn')[0]||'';$('kL').textContent=j('lt')&&' '+j('lt');$('kR').textContent=j('rt')&&j('rt')+' ';$('kC').textContent=j('ctr')&&' ('+names('ctr')[0]+')'}
+const SROWS=[['Sensitivity'],['ls','Collective, keys',.4,2.5,1],['cs','Cyclic, keys',.4,2.5,1],['ld','Collective, drag',.4,2.5],['cd','Cyclic, drag',.4,2.5],['ms','Cyclic, mouse',.4,2.5,1],['soft','Soft center','Gentler cyclic near the middle',0,1],
+ ['Controls'],['mfly','Mouse flies the cyclic','Move it left and right, no button held'],['spring','Cyclic springs back','Returns to center when you let go'],['lrev','Reverse collective drag'],['crev',kb?'Reverse cyclic mouse and drag':'Reverse cyclic drag'],['Sound and view'],['vol','Volume',0,1],['wind','Wind volume',0,1],['shake','Camera shake'],['streak','Air streaks and vapor']];
+function setRows(){const F=document.createDocumentFragment(),E=t=>document.createElement(t);for(const [k,n,...q] of SROWS){if(!n){const t=E('h3');t.textContent=k;F.append(t);continue}
+    const note=typeof q[0]=='string'?q.shift():'';if((q[2]||k=='mfly')&&!kb)continue;const l=E('label'),t=E('span'),i=E('input');t.textContent=kb?n:n.replace(', drag','');if(note){const m=E('small');m.textContent=note;t.append(m)}i.dataset.k=k;l.append(t,i);
+    if(q.length){const o=E('output');i.type='range';i.min=q[0]*100;i.max=q[1]*100;i.step=5;i.value=SET[k]*100;const show=()=>o.textContent=Math.round(SET[k]*100)+'%';show();l.append(o);i.oninput=()=>{SET[k]=i.value/100;show();keepSet()}}
+    else{l.className='t';i.type='checkbox';i.checked=!!SET[k];i.onchange=()=>{SET[k]=+i.checked;keepSet()}}F.append(l)}$('kds').replaceChildren(F)}
+const keepSet=()=>{if(ac)out.gain.setTargetAtTime(SET.vol,ac.currentTime,.03);try{localStorage.setItem('auto-set',JSON.stringify(SET))}catch{}};
+let slot=null;const kMsg=(t,w)=>{$('kdm').textContent=t;$('kdm').className=w?'w':''},KHELP='Click one to change it: keys, mouse buttons or the wheel. Cyclic left is aft when you fly to the right, and forward when you fly to the left.';
+function keyRows(){$('kdl').replaceChildren(...ACTS.map(([a,n])=>{const d=document.createElement('div'),l=document.createElement('span');l.textContent=n;d.append(l,...[0,1].map(i=>{const b=document.createElement('button'),c=KB[a][i],on=slot&&slot[0]==a&&slot[1]==i;b.textContent=on?'Press…':c?kn(c):i?'Add':'Not set';b.className=on?'on':c?'':'none';b.dataset.s=a+i;b.ariaLabel=n+(i?', second key: ':', first key: ')+(c?kn(c):'not set');b.onclick=()=>{if(on){bindSlot('Mouse0');return}slot=[a,i];kMsg(slot?'Press a key or mouse button, or scroll the wheel, for '+n.toLowerCase()+'. For left click, click the yellow box again. Esc cancels, Backspace clears it.':KHELP);keyRows();$('kdl').querySelector(`[data-s="${a+i}"]`).focus()};return b}));return d}))}
+function setKey(a,i,c){let m='',w=0;if(c){const o=actOf(c);if(o&&!(o==a&&KB[a][i]==c)){const q=KB[o].indexOf(c);KB[o][q]='';if(o!=a){m=kn(c)+' moved here from '+ACTS.find(x=>x[0]==o)[1].toLowerCase()+'.';if(!names(o).length){m+=' That now has no key.';w=1}}}}
+  KB[a][i]=c;if(!KB[a][0]&&KB[a][1])KB[a]=[KB[a][1],''];if(!c&&!names(a).length){m=ACTS.find(x=>x[0]==a)[1]+' now has no key.';w=1}keys.clear();inp.start=false;try{localStorage.setItem('auto-keys',JSON.stringify(KB))}catch{}keyLabels();kMsg(m||KHELP,w)}
+addEventListener('keydown',e=>{if(!$('kd').open||!slot)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const [a,i]=slot,c=e.code;
+  if(c=='Escape'){slot=null;kMsg(KHELP);keyRows();$('kdl').querySelector(`[data-s="${a+i}"]`).focus()}else bindSlot(c)},true);
+function bindSlot(c){const [a,i]=slot;
+  if(c=='Backspace'||c=='Delete'){slot=null;setKey(a,i,'')}
+  else if(!c||/^(Control|Alt|Meta|OS|CapsLock|Tab|Context|F\d|.*Enter$|Fn|Audio|Media|Browser|Launch)/.test(c)){kMsg('That key is used by the browser or the menus. Try another one.',1);return}
+  else if(a=='start'&&/^Wheel/.test(c)){kMsg('Start engine has to be held down, so the wheel won\'t work for it.',1);return}
+  else{slot=null;boundAt=performance.now();setKey(a,i,c)}
+  keyRows();$('kdl').querySelector(`[data-s="${a+i}"]`).focus()}
+addEventListener('keyup',e=>{if($('kd').open&&e.code=='Space'&&performance.now()-boundAt<600)e.preventDefault()},true);let boundAt=-1e9; // Space just bound: letting go must not click the focused slot
+$('kd').addEventListener('cancel',e=>{if(slot)e.preventDefault()});$('kd').addEventListener('close',()=>{slot=null});
+$('kbm').onclick=()=>{slot=null;kMsg(KHELP);$('kd').classList.toggle('keys',kb);setRows();keyRows();$('kd').showModal();$('kd').scrollTop=0;$('kdx').focus({preventScroll:true})};$('kdx').onclick=()=>$('kd').close();$('kdr').onclick=()=>{slot=null;KB=structuredClone(KDEF);SET={...SDEF};keepSet();try{localStorage.removeItem('auto-keys');localStorage.removeItem('auto-set')}catch{}keyLabels();setRows();keyRows();kMsg('Everything is back to the original settings.')};keyLabels();
+function titleCard(){$('kbm').hidden=false;$('go').textContent=resume?'Continue level '+resume.lvl:tutDone?'Fly level 1':'Tutorial';$('alt').hidden=false;$('alt').textContent=resume?'Start over':tutDone?'Tutorial':'Skip tutorial';$('hsel').hidden=$('ins').hidden=$('dly').hidden=false;heliPicker()}
 $('go').onclick=()=>{audio();if(clock-endT<.35)return;if(mode=='pause'){mode='fly';$('card').hidden=true;return}
   if(daily){total=0;begin();return}
   if(mode=='title'&&resume){({lvl,total,fails}=resume);landed=0;resume=null;begin();return}
@@ -407,27 +452,27 @@ $('alt').onclick=()=>{if(clock-endT<.35)return;if(daily){mode=='pause'?showTitle
 $('sk').onclick=()=>lvl<1?skip():skipLevel();$('dly').onclick=()=>{if(clock-endT<.35)return;startDaily()};$('home').onclick=()=>{if(!daily&&lvl>0&&mode!='title'){const out=mode!='down'&&mode!='pause'&&fails>=3;resume=out?null:{lvl:mode=='down'?lvl+1:lvl,total,fails:mode=='down'?0:fails}}showTitle()};
 // Lessons: shown in a box under the map. A step with ok waits for Got it, a step with go waits for that control; both hold the sim still meanwhile.
 const near=()=>{const to=(L.padC-h.x)*h.dir;return to>-len2()&&to<620},sign=()=>(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<290&&(q.x-h.x)*h.dir>-200&&Math.abs(q.y-h.y)<300);
-const kt=()=>Math.abs(h.vx)*P.kt,entry=()=>inp.col<.12&&inp.cyc>.25,keyAft=()=>kb?'A':'left on the right side';
+const kt=()=>Math.abs(h.vx)*P.kt,entry=()=>inp.col<.12&&inp.cyc>.25,keyAft=()=>kb?K('lt'):'left on the right side';
 const LES={0:[
-  {when:()=>h.t>.4,ok:1,m:()=>`Engine running at ${L.a0.toLocaleString()} feet. Collective: ${kb?'W and S':'drag up and down on the left'}. Cyclic: ${kb?'A and D':'drag sideways on the right'}; it stays where you leave it, and ${kb?'C':'a double-tap on the right'} centers it. The engine is about to quit.`},
-  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'Engine failure! The nose yaws and pitches down. Enter the auto: collective full down and aft cyclic to check the nose. '+(kb?'Hold S, then hold A.':'Drag down on the left and left on the right.')},
-  {show:3,m:()=>'Good. Center the cyclic once the nose is level: '+(kb?'press C.':'double-tap the right side.')},
+  {when:()=>h.t>.4,ok:1,m:()=>`Engine running at ${L.a0.toLocaleString()} feet. Collective: ${kb?K('up')+' and '+K('dn'):'drag up and down on the left'}. Cyclic: ${mfly()?'move the mouse left and right':kb?K('lt')+' and '+K('rt'):'drag sideways on the right'}; ${SET.spring&&!mfly()?'it springs back to center when you let go':'it stays where you leave it'}, and ${kb?K('ctr'):'a double-tap on the right'} centers it. The engine is about to quit.`},
+  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'Engine failure! The nose yaws and pitches down. Enter the auto: collective full down and aft cyclic to check the nose. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${CL()} on the right.`)},
+  {show:3,m:()=>'Good. Center the cyclic once the nose is level: '+(kb?`press ${K('ctr')}.`:'double-tap the right side.')},
   {ok:1,m:()=>'Top left is the tach: left needle engine, right needle rotor. Keep rotor RPM 90 to 110%. Collective up lowers RPM, down raises it.'},
-  {until:()=>kt()>=P.bandLo&&kt()<=P.bandHi&&clock-les.t>4,max:14,m:()=>`Top right is airspeed. Glide between ${P.bandLo} and ${P.bandHi} knots. `+(kb?'D':'Forward cyclic')+' speeds you up, '+(kb?'A':'aft')+' slows you down.'},
+  {until:()=>kt()>=P.bandLo&&kt()<=P.bandHi&&clock-les.t>4,max:14,m:()=>`Top right is airspeed. Glide between ${P.bandLo} and ${P.bandHi} knots. `+(mfly()?'Mouse '+(SET.crev?'left':'right'):kb?K('rt'):'Forward cyclic')+' speeds you up, '+(mfly()?'mouse '+(SET.crev?'right':'left'):kb?K('lt'):'aft')+' slows you down.'},
   {show:6,m:()=>`Stay between ${P.bandLo} and ${P.bandHi}. 90% rotor RPM at ${P.glideKt} knots stretches the glide. Slowing toward ${P.steepKt} knots steepens it.`},
   {ok:1,m:()=>'Next, the 180. You turn around to avoid obstacles or storms. Rotor RPM rises in the turn, so add a little collective to keep it under 110%.'},
-  {go:()=>inp.turn||h.turn>0,m:()=>(kb?'Press Space':'Tap 180')+' to turn around. Add collective as the RPM climbs.'},
-  {when:()=>!h.turn&&h.dir!=L.dir0,go:()=>inp.turn||h.turn>0,m:()=>'Now turn back toward the pad: '+(kb?'Space':'180')+' again, with a little collective for the RPM. Pressing it mid-turn cancels the turn.'},
+  {go:()=>inp.turn||h.turn>0,m:()=>(kb?'Press '+K('turn'):'Tap 180')+' to turn around. Add collective as the RPM climbs.'},
+  {when:()=>!h.turn&&h.dir!=L.dir0,go:()=>inp.turn||h.turn>0,m:()=>'Now turn back toward the pad: '+(kb?K('turn'):'180')+' again, with a little collective for the RPM. Pressing it mid-turn cancels the turn.'},
   {when:()=>!h.turn&&h.dir==L.dir0,ok:1,m:()=>'Air restart. You get one per run, and the engine only runs for a few seconds before it quits again.'},
-  {until:()=>h.pow,max:20,m:()=>(kb?'Hold Shift':'Hold the Start button')+' until the engine catches.'},
+  {until:()=>h.pow,max:20,m:()=>(kb?'Hold '+K('start'):'Hold the Start button')+' until the engine catches.'},
   {until:()=>!h.pow,max:12,m:()=>'Engine running. Raise the collective to climb while you have power.'},
-  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'It quit again. Enter the auto: collective full down and aft cyclic. '+(kb?'Hold S, then A.':'Drag down on the left and left on the right.')},
+  {when:()=>!h.pow&&h.t-h.fT>.8,go:entry,m:()=>'It quit again. Enter the auto: collective full down and aft cyclic. '+(kb?`Hold ${K('dn')}, then ${mA()}.`:`Drag ${LD()} on the left and ${CL()} on the right.`)},
   {show:5,m:()=>`Glide at ${P.bandLo} to ${P.bandHi} knots toward the H.`+' Rings are worth 25 points, stars 100.'},
-  {show:5,m:()=>(kb?'F':'Fire')+' shoots the pistol at anything in your way. You get 6 rounds.'},
-  {when:()=>h.y<85&&near(),go:()=>inp.cyc>.3||kt()<36,m:()=>'Flare! Pull the cyclic aft to slow down. '+(kb?'Hold A.':'Drag left on the right side.')},
-  {when:()=>h.y<32&&h.vy<-4&&near(),go:()=>inp.col>.6&&inp.cyc<.3,m:()=>'Level the skids (center the cyclic: '+(kb?'C':'double-tap the right')+') and pull the collective up to cushion the touchdown. '+(kb?'Hold W.':'Drag up on the left.')}],
+  {show:5,m:()=>(kb?K('fire'):'Fire')+' shoots the pistol at anything in your way. You get 6 rounds.'},
+  {when:()=>h.y<85&&near(),go:()=>inp.cyc>.3||kt()<36,m:()=>'Flare! Pull the cyclic aft to slow down. '+(kb?mA()[0].toUpperCase()+mA().slice(1)+'.':`Drag ${CL()} on the right side.`)},
+  {when:()=>h.y<32&&h.vy<-4&&near(),go:()=>inp.col>.6&&inp.cyc<.3,m:()=>'Level the skids (center the cyclic: '+(kb?K('ctr'):'double-tap the right')+') and pull the collective up to cushion the touchdown. '+(kb?`Hold ${K('up')}.`:`Drag ${LU()} on the left.`)}],
  2:[{when:()=>h.t>.4,ok:1,m:()=>'Level 2 brings in the 180. Fly away from the pad, turn around at the turn sign before the storm, then come back and land.'},
-  {when:sign,until:()=>inp.turn||h.turn>0,max:8,m:()=>'Turn sign! '+(kb?'Press Space':'Tap 180')+' to turn around, and add a little collective as the RPM rises. Press it again mid-turn to cancel.'}]};
+  {when:sign,until:()=>inp.turn||h.turn>0,max:8,m:()=>'Turn sign! '+(kb?'Press '+K('turn'):'Tap 180')+' to turn around, and add a little collective as the RPM rises. Press it again mid-turn to cancel.'}]};
 let les=null,lesNow=null;
 function lesson(){if(mode!='fly')return null;const Q=LES[lvl];if(!Q)return null;les??={i:0,on:0};
   for(;;){const s=Q[les.i];if(!s)return null;
@@ -466,7 +511,7 @@ function wind(K){const q=Math.max(h.turbQ||0,(h.cq||0)*.6);if(q<.02||mode=='titl
     for(const[k,lw,dy]of[[dk?'10,14,24':'55,75,95',2.6+2*b,1.5],[dk?'210,222,240':'255,255,255',1.4+1.8*b,0]]){c.strokeStyle=`rgba(${k},${(.3+.55*q)*(0.55+b*.45)*(dy?.45:1)})`;c.lineWidth=lw;c.beginPath();c.moveTo(x,y+dy);c.quadraticCurveTo(x-sd*l*.5,y+dy-6*Math.sin(clock*5+i),x-sd*l,y+dy+3*q);c.stroke()}}
   c.strokeStyle=`rgba(${dk?'160,180,210':'110,135,160'},${.45*q})`;c.lineWidth=1.3;c.beginPath();for(let i=0;i<n*1.5;i++){const a=hs(i,6),b=hs(i,7),v=.75+.5*hs(i,8),x=((a*W+sd*clock*sp*.8*v)%W+W)%W,y=((b*H+clock*520*v)%H),l=8+8*hs(i,9);c.moveTo(x,y);c.lineTo(x-(sd*14*q+3)*l/12,y+l)}c.stroke()}
 // ---------- sense of speed: things close to the camera, air streaking past, vapor off the blade tips ----------
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,shakeKt=()=>Math.min(P.glideKt+10,88);
+const shakeKt=()=>Math.min(P.glideKt+10,88);
 function rush(K){if(mode=='title')return;const sd=h.f<0?-1:1,dk=K.n==1;
   if(gy<H+90*S&&!(mode=='crash'&&h.blown)){ // brush, posts and foam right in front of the camera, always below the ground line so the pad stays clear
     const par=1.85,o=h.x*par*S,cell=92*S,i0=Math.floor((o-W)/cell),i1=Math.floor((o+W)/cell)+1,hx=X(h.x);
@@ -475,12 +520,12 @@ function rush(K){if(mode=='title')return;const sd=h.f<0?-1:1,dk=K.n==1;
       c.fillStyle=dk?'#071412':K.gray?'#33482f':K.n?'#241d2a':'#26502a';const w=(24+26*hs(i,92))*S;
       if(hs(i,93)<.24){c.fillRect(x,top-6*S,4*S,b-top+6*S);c.fillRect(x-60*S,top+2*S,64*S,1.6*S)}
       else{c.beginPath();c.moveTo(x-w,b);c.quadraticCurveTo(x-w*1.05,top+14*S,x-w*.5,top+8*S);c.quadraticCurveTo(x-w*.3,top-4*S,x,top);c.quadraticCurveTo(x+w*.4,top-3*S,x+w*.55,top+10*S);c.quadraticCurveTo(x+w*1.05,top+16*S,x+w,b);c.fill()}}}
-  if(calm||mode!='fly')return;
+  if(!SET.streak||mode!='fly')return;
   const v=h.vx*P.kt,q=cl((v-48)/45,0,1)*Math.abs(h.f);if(q<.03)return; // air streaks: more, longer and faster with airspeed
   const n=Math.round(5+13*q),px=h.vx*(h.k||1)*S,sl=.3*h.vy/Math.max(30,h.vx);c.lineCap='round';airX+=(px*2.1)*Math.min(.05,clock-airT)*sd;airT=clock;
   for(let i=0;i<n;i++){const a=hs(i,40),b=hs(i,41),z=.6+.8*hs(i,42),w=W+400,x=(((a*w*3-airX*z)%w)+w)%w-200,y=b*Hv,l=(60+260*q)*z,fy=Math.abs(y-Y(h.y+12))<26*S?.4:1;c.strokeStyle=dk?`rgba(200,218,245,${(.1+.24*q)*z*fy})`:`rgba(255,255,255,${(.16+.4*q)*z*fy})`;c.lineWidth=.7+.9*z*q;c.beginPath();c.moveTo(x,y);c.lineTo(x+sd*l,y-sl*l);c.stroke()}}
 let airX=0,airT=0;
-function tipTrails(K){if(calm||mode!='fly'||h.f==null||Math.abs(h.f)<.55)return;const v=h.vx*P.kt,q=cl((v-62)/28,0,1);if(q<.04)return;const z=S*HELI[HK].sc,sd=h.f<0?-1:1,l=(40+110*q)*S,sl=h.vy/Math.max(30,h.vx),a=-(h.pitch||0)*Math.PI/180*h.f;c.lineCap='round';
+function tipTrails(K){if(!SET.streak||mode!='fly'||h.f==null||Math.abs(h.f)<.55)return;const v=h.vx*P.kt,q=cl((v-62)/28,0,1);if(q<.04)return;const z=S*HELI[HK].sc,sd=h.f<0?-1:1,l=(40+110*q)*S,sl=h.vy/Math.max(30,h.vx),a=-(h.pitch||0)*Math.PI/180*h.f;c.lineCap='round';
   for(const [hx,hy,,R] of CHR[HK])for(const k of[0,1]){const ex=hx*Math.abs(h.f)*sd-sd*R*.98,ey=hy-2+k*2.6,x=X(h.x)+(ex*Math.cos(a)-ey*Math.sin(a))*z,y=Y(h.y+12)+(ex*Math.sin(a)+ey*Math.cos(a))*z,g=c.createLinearGradient(x,y,x-sd*l,y);g.addColorStop(0,`rgba(255,255,255,${.6*q})`);g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=(1.6-k*.5)*S;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-sd*l*.5,y+sl*l*.5+Math.sin(clock*17+k*2+hx)*2.5*S,x-sd*l,y+sl*l+Math.sin(clock*13+k+hx)*5*S);c.stroke()}}
 function drawRockets(){c.lineCap='round';for(const q of rk){const x=X(q.x),y=Y(q.y),m=Math.hypot(q.vx,q.vy)||1;c.strokeStyle='#ffe27acc';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-q.vx/m*22*S,y+q.vy/m*22*S);c.stroke();circ(x,y,1.8,'#fff6c2')}}
 // Fire and 180 act on press, not on click: phones drop the click when another finger is already down (on the collective).
@@ -490,29 +535,48 @@ $('pz').onclick=pause;document.addEventListener('visibilitychange',()=>document.
 // The cyclic is screen-relative: push it toward the nose for forward, so it reverses when you fly left.
 // Controls: drags are relative, so nothing jumps when a thumb lands. Left half is collective, right half is cyclic.
 const keys=new Set(),TRAVEL=150,THROW=62;
-$('app').addEventListener('pointerdown',e=>{if(mode!='fly'||e.target.closest('button,#card'))return;e.preventDefault();
+const grab=e=>{if(mode!='fly'||e.target.closest?.('button,#card,#kd'))return;if(e.pointerType!='mouse')e.preventDefault();else if((actOf('Mouse0')||mfly())&&!e.target.closest?.('[data-k]'))return;
   const k=e.target.closest('[data-k]')?.dataset.k||(e.clientX<innerWidth/2?'col':'cyc');if(k=='cyc'&&!tilt&&performance.now()-lastCycUp<320&&Math.abs(e.clientX-lastCycX)<40)stick=0; // double-tap the cyclic side to center it
-  ptr.set(e.pointerId,{k,x:e.clientX,y:e.clientY,v:inp.col,s:stick})});
+  ptr.set(e.pointerId,{k,x:e.clientX,y:e.clientY,v:inp.col,s:stick})};
+$('app').addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')grab(e)});
 addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p||mode!='fly')return;
-  if(p.k=='col')inp.col=cl(p.v+(p.y-e.clientY)/TRAVEL,0,1),(inp.col==0||inp.col==1)&&(p.v=inp.col,p.y=e.clientY);
-  else if(!tilt)stick=cl(p.s+(e.clientX-p.x)/THROW,-1,1)});
+  if(p.k=='col')inp.col=cl(p.v+(p.y-e.clientY)*(SET.lrev?-1:1)*SET.ld/TRAVEL,0,1),(inp.col==0||inp.col==1)&&(p.v=inp.col,p.y=e.clientY);
+  else if(!tilt)stick=cl(p.s+(e.clientX-p.x)*(SET.crev?-1:1)*SET.cd/THROW,-1,1)});
 let lastCycUp=-1e9,lastCycX=0,lastSf=1; // the cyclic stays where you leave it
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(p?.k=='cyc'&&Math.abs(e.clientX-p.x)<12){lastCycUp=performance.now();lastCycX=e.clientX}});
+const dragEnd=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(p?.k=='cyc'&&Math.abs(e.clientX-p.x)<12){lastCycUp=performance.now();lastCycX=e.clientX}};for(const n of['pointerup','pointercancel'])addEventListener(n,dragEnd);
 addEventListener('contextmenu',e=>e.preventDefault());
-const key={KeyA:'lt',ArrowLeft:'lt',KeyD:'rt',ArrowRight:'rt',KeyW:'up',ArrowUp:'up',KeyS:'dn',ArrowDown:'dn'};
-addEventListener('keydown',e=>{if(e.code=='KeyP')return pause();if(e.code=='KeyC'){if(!tilt)stick=0;return}if(e.code=='KeyF'){if(!e.repeat)fire();return}if(/^Shift/.test(e.code)){if(mode=='fly'&&!e.repeat)inp.start=true;return}
-  if(/Enter$/.test(e.code)&&!e.repeat&&mode=='fly'&&lesNow?.ok){e.preventDefault();les.okd=true;return}if(/Enter$/.test(e.code)&&!e.repeat&&!$('card').hidden){e.preventDefault();$('go').click();return}if(e.code=='Space'&&mode=='fly'){e.preventDefault();if(!e.repeat)inp.turn=true;return}if(mode=='fly'&&key[e.code]){e.preventDefault();keys.add(key[e.code]);}});
-addEventListener('keyup',e=>{if(/^Shift/.test(e.code))inp.start=false;if(e.code=='Space'&&mode=='fly')e.preventDefault();const k=key[e.code];if(!keys.delete(k))return});
-addEventListener('blur',()=>{keys.clear();inp.start=false});
+// Keyboard: every action has two slots, and you can change them in the Controls menu. K(action) is the name the hints use.
+addEventListener('keydown',e=>{if($('kd').open||e.ctrlKey||e.metaKey||e.altKey)return;const enter=/Enter$/.test(e.code);
+  if(enter&&!e.repeat&&mode=='fly'&&lesNow?.ok){e.preventDefault();les.okd=true;return}if(enter&&!e.repeat&&!$('card').hidden){e.preventDefault();$('go').click();return}
+  if(press1(e.code,e.repeat)&&mode=='fly')e.preventDefault()});
+addEventListener('keyup',e=>{const a=lift(e.code);if(a&&mode=='fly')e.preventDefault()});
+function press1(c,again){const a=actOf(c);if(!a)return;if(a=='pause'){if(!again)pause();return a}if(mode!='fly')return;if(HOLD.includes(a)){keys.add(c);return a}if(again)return a;
+  if(a=='start')inp.start=true;else if(a=='ctr'){if(!tilt)stick=0}else if(a=='fire')fire();else if(a=='turn')inp.turn=true;return a}
+function lift(c){keys.delete(c);const a=actOf(c);if(a=='start')inp.start=false;return a}
+// Mouse: the left button drags the controls; the others and the wheel can be bound like keys. Buttons are read from the held set, so pressing two at once works.
+let mDown=0,mX=null;const MTHROW=230;document.addEventListener('mouseleave',()=>mX=null); // mouse travel, in pixels, from center to full throw
+const MBTN=[[1,'Mouse0'],[2,'Mouse2'],[4,'Mouse1'],[8,'Mouse3'],[16,'Mouse4']];
+for(const n of['pointerdown','pointermove','pointerup'])addEventListener(n,e=>{if(e.pointerType!='mouse')return;const from=mX;mX=e.clientX;if(from!=null&&mode=='fly'&&mfly()&&!tilt&&!$('kd').open&&![...ptr.values()].some(q=>q.k=='cyc'))stick=cl(stick+(mX-from)*(SET.crev?-1:1)*SET.ms/MTHROW,-1,1);const b=e.buttons,was=mDown;mDown=b;if(b==was)return;
+  if($('kd').open){if(slot)for(const [q,c] of MBTN)if(q>1&&b&q&&!(was&q)){bindSlot(c);break}return}
+  if(b&1&&!(was&1))grab(e);if(was&1&&!(b&1)&&b)dragEnd(e);
+  for(const [q,c] of MBTN){if(b&q&&!(was&q)&&!(q==1&&e.target.closest?.('button,#card,[data-k]')))press1(c);if(was&q&&!(b&q))lift(c)}});
+const ours=()=>$('kd').open?!!slot:mode=='fly'; // keep the browser's own right-click, back, forward and autoscroll out of it
+for(const n of['mousedown','mouseup','auxclick'])addEventListener(n,e=>{if(ours()&&(e.button||n=='mousedown'&&!e.target.closest?.('button')))e.preventDefault()});
+let wAcc=0,wAt=0;addEventListener('wheel',e=>{if(!kb||!ours())return;const dy=e.deltaY*(e.deltaMode?33:1),c=dy<0?'WheelUp':'WheelDown';if(!dy)return;
+  if($('kd').open){e.preventDefault();const t=performance.now();if(t-wAt>250)bindSlot(c);wAt=t;return}
+  const a=actOf(c);if(!a)return;e.preventDefault();const k=Math.min(1.5,Math.abs(dy)/100);
+  if(a=='up'||a=='dn')inp.col=cl(inp.col+(a=='up'?.07:-.07)*k*SET.ls,0,1);else if(a=='lt'||a=='rt'){if(!tilt)stick=cl(stick+(a=='rt'?.14:-.14)*k*SET.cs,-1,1)}
+  else{const t=performance.now();wAcc=t-wAt>300?k:wAcc+k;if(wAcc>=.6&&t-wPr>250){wPr=t;wAcc=0;press1(c)}wAt=t}},{passive:false});let wPr=0;
+addEventListener('blur',()=>{mDown=0;keys.clear();inp.start=false});
 $('es').addEventListener('pointerdown',e=>{e.preventDefault();if(mode=='fly'){inp.start=true;try{$('es').setPointerCapture(e.pointerId)}catch{}}});for(const n of['pointerup','pointercancel'])$('es').addEventListener(n,()=>inp.start=false);
 // Phone tilt. Claude's viewer blocks motion sensors, so the button only appears where the page is hosted on its own.
 if(self===top&&'DeviceOrientationEvent'in window&&matchMedia('(pointer:coarse)').matches)$('tl').hidden=false;
 $('tl').onclick=async()=>{if(tilt){tilt=false;stick=0}else{try{const q=DeviceOrientationEvent.requestPermission;tilt=!q||await q.call(DeviceOrientationEvent)=='granted'}catch{tilt=false}tiltZero=null}$('tl').setAttribute('aria-pressed',tilt)};
-addEventListener('deviceorientation',e=>{if(!tilt||mode!='fly'||e.beta==null)return;tiltZero??=e.beta;const v=(e.beta-tiltZero)/20;inp.cyc=Math.abs(v)<.06?0:cl(v,-1,1)});
+addEventListener('deviceorientation',e=>{if(!tilt||mode!='fly'||e.beta==null)return;tiltZero??=e.beta;const v=(e.beta-tiltZero)/20*SET.cd;inp.cyc=Math.abs(v)<.06?0:feel(cl(v,-1,1))});
 
 // noise burst for the explosion (big) and the blades letting go (small)
 function crunch(t,v){if(!ac||!sound)return;const n=ac.sampleRate*t|0,b=ac.createBuffer(1,n,ac.sampleRate),q=b.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*(1-i/n)**2.2;
-  const a=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();a.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(3200,ac.currentTime);f.frequency.exponentialRampToValueAtTime(140,ac.currentTime+t);g.gain.value=v;a.connect(f).connect(g).connect(ac.destination);a.start()}
+  const a=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();a.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(3200,ac.currentTime);f.frequency.exponentialRampToValueAtTime(140,ac.currentTime+t);g.gain.value=v;a.connect(f).connect(g).connect(out);a.start()}
 let zapSrc=null,zapAt=-9,boomT=-9,boomX=0,boomY=0;
 function explode(){if(h.blown)return;h.blown=true;h.y=gnd(L,h.x,h.t);blast(h.x,h.y+12)}
 // mid-air: helicopter and airplane both go up, wreckage rains down
@@ -581,9 +645,9 @@ function tip(){
   const st=h.f>0?(h.y>L.storm.floor?L.storm.R-h.x:1e9):h.x-L.storm.L;
   if(h.turn)return h.back?'Turn cancelled':h.r>1.06?'RPM rises in the turn. Add collective':'Turning';
   const ts=(L.g||[]).find(q=>q.k=='turn'&&!q.got&&q.d==h.dir&&(q.x-h.x)*h.dir<290&&(q.x-h.x)*h.dir>-200&&Math.abs(q.y-h.y)<300);
-  if(ts)return kb?'Turn 180 now: space bar':'Turn 180 now';
-  if(st<820)return kb?'Storm ahead! Space bar to turn':'Storm ahead! Tap 180';
-  if(!h.starts&&ft>7&&ft<10&&h.y>600)return kb?'Hold Shift to restart the engine':'Hold Start for an air restart';
+  if(ts)return kb?'Turn 180 now: '+K('turn'):'Turn 180 now';
+  if(st<820)return kb?'Storm ahead! '+K('turn')+' to turn':'Storm ahead! Tap 180';
+  if(!h.starts&&ft>7&&ft<10&&h.y>600)return kb?`Hold ${K('start')} to restart the engine`:'Hold Start for an air restart';
   const g=Math.abs(h.vx*h.f-L.wind),to=(L.padC-h.x)*h.dir;
   const hp=h.y-deckY(L,h.t),up=L.padH>0,edge=to-len2(),dk=L.mis=='hospital'?'roof':'deck';
   if(hp<260&&to>-len2()&&to<620){ // landing cues: flare 50-80 ft above the pad down to about 30 kt, level, pull at about 25 ft. A raised pad: flare at its edge.
@@ -594,7 +658,7 @@ function tip(){
   if(ft<3)return h.col>.25?'Engine failure! Collective down':'Good. Let RPM settle';
   if(h.vx*P.kt<32&&h.y>120)return'Too slow! Forward cyclic for airspeed';
   if(h.y<420&&to<-200)return'Pad is behind you. Turn 180';
-  if(ft<6)return ft<4.5?'Rings are 25, stars are 100':(kb?'F fires the pistol: 6 rounds':'Fire: 6 pistol rounds');
+  if(ft<6)return ft<4.5?'Rings are 25, stars are 100':(kb?K('fire')+' fires the pistol: 6 rounds':'Fire: 6 pistol rounds');
   const nx=L.ref.filter(q=>(q[0]-h.x)*h.dir>75&&q[1]<h.y+60&&h.y-q[1]<280).sort((a,b)=>Math.abs(a[0]-h.x)-Math.abs(b[0]-h.x))[0];
   if(nx&&nx[1]){const sl=(h.y+10-nx[1])/Math.abs(nx[0]-h.x)*Math.abs(g)/P.cruise;if(sl<.245)return`Stretch it: 90% RPM, ${P.glideKt} knots`;if(sl>.31)return`Steepen: slow to ${P.steepKt}, lever down`}
   return'';
@@ -606,7 +670,7 @@ const X=x=>(x-h.x)*S+W*(mode=='title'?.5:ax);let gy=0,fast=0,dip=0;const Y=y=>gy
 const circ=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 function ridge(par,base,amp,f,w){c.fillStyle=f;c.beginPath();c.moveTo(0,H);const o=h.x*par*S;for(let x=0;x<=W+12;x+=12){const u=(x+o)/w;c.lineTo(x,base-amp*(.55+.3*Math.sin(u)+.2*Math.sin(u*2.3+1)+.08*Math.sin(u*5.1)))}c.lineTo(W,H);c.fill()}
 function draw(){
-  const bt=clock-boomT,sh=mode=='crash'&&bt<.9?11*(1-bt/.9):mode=='fly'?Math.max(calm?0:1.7*cl((h.vx*P.kt-shakeKt())/9,0,1),h.os>.2?h.os*1.3:0,h.t-Math.max(h.bird??-9,h.jump??-9)<.35?6:0,clock-zapAt<.4?9:0,(h.turbQ||0)*4,(h.cq||0)*3,h.t-(h.czap??-9)<.3?5:0):0;c.save();if(sh)c.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);scene();c.restore();
+  const bt=clock-boomT,sh=mode=='crash'&&bt<.9?11*(1-bt/.9):mode=='fly'?Math.max(1.7*cl((h.vx*P.kt-shakeKt())/9,0,1),h.os>.2?h.os*1.3:0,h.t-Math.max(h.bird??-9,h.jump??-9)<.35?6:0,clock-zapAt<.4?9:0,(h.turbQ||0)*4,(h.cq||0)*3,h.t-(h.czap??-9)<.3?5:0):0;c.save();if(sh&&SET.shake)c.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);scene();c.restore();
   const zt=clock-zapAt;if(zt<.5&&mode!='title'){const a=1-zt/.5;if(zt<.12){c.fillStyle=`rgba(235,240,255,${.75*(1-zt/.12)})`;c.fillRect(0,0,W,H)}
     const hx=X(h.x),hy=Y(h.y+16),sx0=zapSrc?X(zapSrc.x):hx+(h.x<0?-1:1)*W*.25,y0=zapSrc?Y(zapSrc.y):-10;let x=sx0,y=y0;c.strokeStyle=`rgba(255,250,210,${a})`;c.shadowColor='#bcd4ff';c.shadowBlur=14;c.lineWidth=4*a+1;c.beginPath();c.moveTo(x,y);
     for(let i=1;i<=9;i++){const t=i/9;x=sx0+(hx-sx0)*t+(i<9?Math.sin(i*7.3+zapAt*13)*(zapSrc?9:22):0);y=y0+(hy-y0)*t;c.lineTo(x,y)}c.stroke();c.shadowBlur=0}
@@ -1068,7 +1132,7 @@ function frame(t){
   if(mode=='fly'){rockets(d);reloadCheck();
     const a=h.agl??999;if(a<55&&Math.random()<d*45*(1-a/55)*h.r){const fl=gnd(L,h.x,h.t),sd=Math.random()<.5?-1:1,wet=L.water&&!onPad(L,h.x); // rotor wash: dust off the ground, spray off the water
       bits.push(wet?{dot:1,r:2.2,col:'#d8f1ff',x:h.x+sd*(10+Math.random()*30),y:fl+2,vx:sd*(80+Math.random()*90),vy:20+Math.random()*30,a:0,l:.7}:{x:h.x+sd*(10+Math.random()*30),y:fl+2,vx:sd*(70+Math.random()*80),vy:6+Math.random()*10,a:0,l:.8,d:1})}}
-  if(mode=='fly'){if(keys.has('lt')||keys.has('rt'))stick=cl(stick+(keys.has('rt')?2.2:-2.2)*d,-1,1);{const sf=h.f<0?-1:1;if(sf!=lastSf){if(!tilt)stick=-stick;lastSf=sf}}if(!tilt)inp.cyc=-stick*(h.f<0?-1:1);inp.col=cl(inp.col+((keys.has('up')?.7:0)-(keys.has('dn')?.7:0))*d,0,1);lesNow=lesson();acc=lesNow?.hold||clock<stopT?0:acc+d;while(acc>1/120&&mode=='fly'){acc-=1/120;const p=h.passed||0;step(h,L,inp,1/120);if((h.passed||0)>p){total+=5;hud()}
+  if(mode=='fly'){if(held('lt')||held('rt'))stick=cl(stick+(held('rt')?2.2:-2.2)*SET.cs*d,-1,1);else if(mfly()&&mX!=null&&(mX<=2||mX>=innerWidth-3)&&!tilt)stick=cl(stick+(mX<=2?-2.2:2.2)*(SET.crev?-1:1)*d,-1,1);else if(SET.spring&&!mfly()&&!tilt&&![...ptr.values()].some(q=>q.k=='cyc'))stick-=cl(stick,-4.5*d,4.5*d);{const sf=h.f<0?-1:1;if(sf!=lastSf){if(!tilt)stick=-stick;lastSf=sf}}if(!tilt)inp.cyc=-feel(stick)*(h.f<0?-1:1);inp.col=cl(inp.col+((held('up')?.7:0)-(held('dn')?.7:0))*SET.ls*d,0,1);lesNow=lesson();acc=lesNow?.hold||clock<stopT?0:acc+d;while(acc>1/120&&mode=='fly'){acc-=1/120;const p=h.passed||0;step(h,L,inp,1/120);if((h.passed||0)>p){total+=5;hud()}
     if(h.ev){for(const q of h.ev){if(q.k=='czap'){stopT=clock+.06;zapAt=clock;zapSrc=q;crunch(.4,.6);sfx(2600,.1,'square',400);sfx(110,.45,'sawtooth',45);continue}if(q.k=='zap'){stopT=clock+.09;zapAt=clock;zapSrc=null;crunch(.6,.85);sfx(2400,.12,'square',300);sfx(90,.6,'sawtooth',40);continue}if(q.k=='close'){total+=q.pts;bits.push({x:q.x,y:q.y+34,vx:0,vy:22,a:0,l:1.3,txt:'Close call +'+q.pts});sfx(1250,.08);setTimeout(()=>sfx(1600,.08),70);continue}if(q.k=='birds'||q.k=='chute'){stopT=clock+.08;const j=q.k=='chute',n=j?150:50;total=Math.max(0,total-n);j?splat(q.o):feathers(q.o);bits.push({x:q.x,y:q.y+22,vx:0,vy:26,a:0,l:1.4,txt:'-'+n,bad:1});continue}const m=q.mult||1,v={star:100,turn:50,ring:25}[q.k]*m;total+=v;got+=q.k=='ring';bits.push({x:q.x,y:q.y+16,vx:0,vy:26,a:0,l:1.2,txt:'+'+v+(m>1?'  x'+m:'')});if(q.k!='turn')for(let i=0;i<14;i++){const a=i/14*6.28;bits.push({spark:1,x:q.x,y:q.y,vx:Math.cos(a)*(70+40*Math.random()),vy:Math.sin(a)*(70+40*Math.random()),a:0,l:.45})}sfx(q.k=='star'?990:620+45*got,.16);if(q.k=='star')setTimeout(()=>sfx(1480,.25),90)}h.ev=null;hud()}
 if(h.started){h.started=false;if(HK=='tur')whoomp();else{sfx(70,.5,'sawtooth',180);setTimeout(()=>sfx(520,.12),120)}}if(h.failed){h.failed=false;if(HK=='tur'){}else{sfx(140,.22,'sawtooth',45);setTimeout(()=>sfx(110,.2,'sawtooth',35),190)}}if(h.state!='fly')finish()}}
   else if(mode=='down'||mode=='grass'||mode=='crash'){h.r*=Math.exp(-(mode!='crash'?.28:2)*d);h.eng*=Math.exp(-3*d);h.horn=false;h.vy=0;h.vx*=Math.exp(-4*d)}
