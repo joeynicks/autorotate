@@ -233,10 +233,12 @@ function step(h,L,inp,d){
   h.vx-=h.s*3*d;h.vset-=h.s*3*d;                       // a 180 bleeds a few knots
   h.gw=(h.gw||0)*(1-.7*d)+(Math.random()*2-1)*1.732*P.gust*Math.sqrt(1.4*d); // light gusts everywhere (wandering, about ±1-2 kt)
   h.vx+=(h.vset+h.gw-h.vx)*1.5*d;
+  const r0=h.r;
   const eq=P.rpmDown-P.droop*h.col**1.2-.12*(1-cl(-h.vy/P.sink,0,1))+P.flareRpm*aft*q-.08*fwd+h.s*P.turnRpm;
   h.r+=h.pow?(1.04-h.r)*4*d:(eq-h.r)*(P.rate+P.pull*Math.max(0,h.col-.45)+(eq<h.r?14*cl(h.col-.52,0,.08)*cl((ag-40)/40,0,1):0))*(ag<40?.5:1)*d; // ground effect: the rotor holds its energy longer in the last 40 ft
   if(!h.pow)h.r-=P.slowPull*Math.max(0,h.col-.25)*cl(1-v/60,0,1)*(ag<40?.5:1)*d; // at low airspeed, holding collective up spends rotor energy fast
   if(!h.pow)h.r-=(1.6*Math.max(0,.8-h.r)*Math.max(0,h.col-.45)+32*Math.max(0,.89-h.r)*cl(h.col-.48,0,.09)*P.rate/.42)*cl((ag-40)/40,0,1)*d; // too much pitch left in: under 89% blade drag wins, and RPM keeps falling until the lever comes down or the rotor stalls. At 50% lever and below, a 90% glide holds
+  if(!h.pow&&ag>40)h.r=Math.max(h.r,r0-((.155+.02*h.col)*(P.rate/.42)**.6+1.2*(1-cl((ag-40)/80,0,1))+4*cl((r0-1)/.03,0,1))*d); // below 100%, up high, even a full pull takes a couple of seconds to stall the rotor: time to get the lever down
   if(h.r>P.osr){h.over+=d;h.os=(h.os||0)+d}else h.os=Math.max(0,(h.os||0)-3*d); // os: how long past the red line, right now
   h.horn=h.r<.97&&h.col>.03;  // like the R22: 97%, silent with the lever full down
   const gx=h.vx*h.f-L.wind;h.k=pace(L,h.y);h.x+=gx*P.gs*h.k*d;h.y+=h.vy*h.k*d;
